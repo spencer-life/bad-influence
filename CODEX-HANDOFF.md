@@ -63,7 +63,7 @@ The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
 
-## Batch release candidate
+## Delivered batch playtest
 
 Issue #15 owns branch `feat/batch-exposure-audio`. Local verification passed
 67 application tests, 27 template tests, security checks and actual SQLite
@@ -75,7 +75,15 @@ compatibility motion game in `docs/qa-batch-classic-local/`. The five-question
 standalone demo and skip screen passed (`docs/qa-batch-preview/`); the pause-name
 escaping regression passed on the SQLite Worker. No human listening review has
 been performed.
-The current application candidate is awaiting deployment and live verification.
+Cloudflare version `967c407f-baac-42d7-ab91-7acf59e2a5b0` is deployed from
+application commit `9fd5c846a48365cf9a4ad6289b99807076979a94` at
+<https://bad-influence.spencer-8ec.workers.dev>. The complete batch game and
+hostile-nickname regression passed again on live HTTPS (`docs/qa-batch-deployed/`),
+with matching 225/−25 standings. The classic four-round timed game also passed
+at 70/110 (`docs/qa-batch-classic-deployed/`). Served public assets match the
+verified candidate byte for byte, with the existing self-only security policy.
+PR #16 delivers issue #15. The final evidence commit changes documentation only;
+it does not require another deployment. Physical computers remain untested.
 
 ## Earlier delivered playtests
 

@@ -42,7 +42,17 @@ passes against the rebuilt SQLite Worker: literal nickname text, no injected tag
 and paused state preserved. The [standalone preview](qa-batch-preview/preview.md)
 completed five answers/predictions and ten automatic verdicts; a separate skip
 probe verified explicit privacy copy, unchanged scores and automatic advance.
-The candidate still requires live HTTPS deployment verification.
+Cloudflare version `967c407f-baac-42d7-ab91-7acf59e2a5b0` is deployed from
+application commit `9fd5c846a48365cf9a4ad6289b99807076979a94`. The complete
+[five-question live game](qa-batch-deployed/browser-game.md) passed with matching
+225/−25 standings, private future answers/scores, ten automatic verdicts,
+paused refresh recovery and independent audio controls. The
+[live nickname regression](qa-batch-deployed/browser-nickname.md) passed too.
+The [live classic timed game](qa-batch-classic-deployed/browser-motion.md) retained
+70/110 standings and its interruption/expiry behavior. All observed browser
+sessions had clean error checks. [Release identity and public asset hashes](qa-batch-deployed/release.md)
+confirm the served assets match the candidate byte for byte. PR #16 delivers
+issue #15. The final evidence commit contains no application changes.
 
 ## GSAP and installed animation skills
 
