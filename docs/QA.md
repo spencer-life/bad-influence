@@ -3,6 +3,30 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Compact mobile reveals and sound setup
+
+Application commit `60140c1951341cb9d97337bc2d0fe52b7eb5cec1` preserves the
+side-chat UI refinements. All 71 application tests, 27 repository tests,
+local CI checks and security checks passed; independent code/visual review found no
+material issues. No backend rules or dependencies changed.
+
+The full game passed on the [local SQLite Worker](qa-ui-refinements-worker/browser-game.md)
+and [live HTTPS game](qa-ui-refinements-deployed/browser-game.md): five answers
+and five predictions per player, ten automatic verdicts and matching 225/−25
+scores. Tests verify visible sticky pause/countdown controls before and after
+mobile scrolling, compact 390px results, a single Enable sound action, Ready
+preferences before unlock, timed-only pace help, future-answer/score privacy,
+refresh, native radios, reduced motion, unique IDs and clean browser logs.
+The original [Node checkpoint](qa-ui-refinements/browser-game.md) is retained.
+
+Cloudflare version `3aa4c64b-9363-49ca-8417-45c6a6931728` serves the verified
+code. [Release identity and hashes](qa-ui-refinements-deployed/release.md) record
+byte-for-byte public asset verification. Version-nine caching includes the
+reaction module while preserving private API exclusions and coherent upgrades.
+Issue #17 tracks delivery; later commits add documentation/evidence only.
+Audio API tests do not judge perceived sound quality; physical devices and
+screen-reader behavior remain separate checks.
+
 ## Five-question batches, timed exposure and audio
 
 The local candidate passes 67 application tests and 27 template tests, syntax,

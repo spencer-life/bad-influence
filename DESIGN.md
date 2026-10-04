@@ -14,7 +14,7 @@ The desktop play screen uses two columns: prompt/context on the left, answer or 
 
 ## Interaction commitments
 
-Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Music and sound effects have separate visible per-device mute controls. Audio starts after a gesture, goes silent in hidden tabs and never carries information absent from the screen.
+Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Music and sound effects have separate visible per-device mute controls. Before gesture unlock, selected preferences read “Ready” beside one “Enable sound” action; they read “On” after unlock. Audio goes silent in hidden tabs and never carries information absent from the screen.
 
 GSAP timelines mark a real change: horizontal screen entrances, staggered choices,
 mascot crouches, hops, landing bounces and peeks, acknowledged lock-in feedback, scored reveal cards and
@@ -27,8 +27,11 @@ reduced motion at load and when the preference changes.
 Players answer five private questions before predicting five choices. Progress
 shows each player's batch counts. A bold red exposure screen gives the approved
 devil a finite entrance; timed reveals call out one person's guess at a time.
-Keep the prompt and actual choice readable, with a room-wide pause/resume control
-and a permanent results review at the end.
+Keep the prompt and actual choice readable. Reveal playback sits above the result
+in a sticky toolbar, keeping pause/resume and the countdown available while
+scrolling. Compact mobile spacing preserves readable choices and touch targets;
+final results remain available for review. Reaction copy uses confidence stakes
+and earlier published verdicts, never information from an upcoming result.
 
 Answering pace is a room choice: untimed by default, or pooled 30/60-second
 budgets per question. Deadlines belong to the server and survive reloads; the

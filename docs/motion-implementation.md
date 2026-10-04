@@ -22,7 +22,7 @@ finite spotlight entrance. Pause/resume keeps the room's beat and remaining
 duration without replaying an entrance. Native Web Audio in `public/audio.js`
 provides original answer/prediction music, exposure tension, lock clicks,
 correct/wrong cues and a finale. Separate saved music/effect controls and an
-explicit Enable audio button support gesture unlock after refresh. Hidden tabs
+explicit Enable sound button support gesture unlock after refresh. Hidden tabs
 go silent, delayed scheduling drops missed notes, and unavailable audio leaves
 gameplay intact. No second animation runtime or audio package was added.
 
@@ -42,7 +42,7 @@ After changing the pinned version, run `aube install`, then `aube run vendor:gsa
 The build checks that the committed browser asset matches the installed pinned
 package before copying the shell. The app check/test/build tasks depend on one
 `app:install` task with a frozen lockfile, so the existing template's CI entrypoint
-also works on a clean checkout. The version-eight service-worker shell caches GSAP and audio,
+also works on a clean checkout. The version-nine service-worker shell caches GSAP, audio and the reaction module,
 and `scripts/make-preview.py` embeds it into the offline standalone HTML.
 
 ## Skills actually applied

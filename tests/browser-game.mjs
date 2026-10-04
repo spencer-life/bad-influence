@@ -6,7 +6,8 @@ import { dirname, resolve } from 'node:path';
 const base = process.env.BASE_URL || 'http://127.0.0.1:8790';
 const out = resolve(process.env.QA_OUT || 'docs/qa-batch-local');
 const shots = resolve(out, 'screenshots');
-const sessions = { a: 'bad-influence-batch15-a', b: 'bad-influence-batch15-b', display: 'bad-influence-batch15-display' };
+const sessionPrefix=process.env.QA_SESSION_PREFIX||'bad-influence-batch15';
+const sessions={a:`${sessionPrefix}-a`,b:`${sessionPrefix}-b`,display:`${sessionPrefix}-display`};
 const log = [];
 let localServer;
 let privateRoomCode;
@@ -94,6 +95,14 @@ try {
   check(initial.reduced, 'fresh home honors reduced-motion preference before interaction');
   check(initial.rounds === '5' && initial.phaseSeconds === '0', 'new room defaults to five questions and untimed phases');
   checkStructure('a', 'fresh home');
+  check(jsonEval('a', `document.querySelector('#pace-help').hidden`), 'untimed setup hides irrelevant clock instructions');
+  browser('a','select','#phase-seconds','30');
+  check(jsonEval('a', `!document.querySelector('#pace-help').hidden&&document.querySelector('#pace-help').innerText.includes('2:30')`), '30-second pace shows the correct pooled batch budget');
+  browser('a','select','#phase-seconds','60');
+  check(jsonEval('a', `document.querySelector('#pace-help').innerText.includes('5:00')`), '60-second pace updates its instructions without a page replacement');
+  browser('a','select','#phase-seconds','0');
+  check(jsonEval('a', `document.querySelector('#pace-help').hidden&&document.querySelector('#music-toggle span').innerText==='Ready'&&document.querySelector('#audio-state').hidden&&document.querySelector('#enable-audio').innerText==='Enable sound'`), 'locked audio shows saved Ready preferences and one Enable sound action');
+
   check(jsonEval('a', `document.querySelector('#music-toggle').getAttribute('aria-pressed')==='true'&&document.querySelector('#effects-toggle').getAttribute('aria-pressed')==='true'`), 'fresh isolated session starts with independent audio preferences enabled');
   browser('a', 'click', '#music-toggle');
   let sound = jsonEval('a', `({music:document.querySelector('#music-toggle').getAttribute('aria-pressed'),effects:document.querySelector('#effects-toggle').getAttribute('aria-pressed'),contexts:__qaAudio.contexts})`);
@@ -216,7 +225,17 @@ try {
   const paused=jsonEval('a',`({step:document.querySelector('.reveal-step')?.innerText.trim(),timer:Number(document.querySelector('#timer-value')?.innerText),question:document.querySelector('.reveal-question')?.innerText.trim()})`);
   browser('a','set','viewport','1440','900');saveScreenshot('a','reveal-paused-desktop.png');
   browser('a','set','viewport','390','844');const mobileReveal=jsonEval('a',`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth})`);saveScreenshot('a','reveal-paused-390px.png',true);
-  check(mobileReveal.width===390&&mobileReveal.scrollWidth<=390,`390px paused reveal has no horizontal overflow (${JSON.stringify(mobileReveal)})`);checkStructure('a','paused reveal');browser('a','set','viewport','1440','900');
+  check(mobileReveal.width===390&&mobileReveal.scrollWidth<=390,`390px paused reveal has no horizontal overflow (${JSON.stringify(mobileReveal)})`);
+  evaluate('a','window.scrollTo(0,0)');
+  const playbackVisible=`(() => {const r=document.querySelector('#pause-reveal').getBoundingClientRect();const t=document.querySelector('.phase-timer').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&t.top>=0&&t.bottom<=innerHeight})()`;
+  check(jsonEval('a',playbackVisible),'mobile pause and countdown are visible before scrolling');
+  evaluate('a','window.scrollTo(0,450)');
+  check(jsonEval('a',playbackVisible),'mobile pause and countdown remain visible while reading lower content');
+  browser('a','set','viewport','320','800');evaluate('a','window.scrollTo(0,0)');
+  check(jsonEval('a',`document.documentElement.scrollWidth<=320`),'320px compact reveal has no horizontal overflow');
+  check(jsonEval('a',playbackVisible),'320px pause and countdown remain visible');
+  evaluate('a','window.scrollTo(0,0)');checkStructure('a','paused reveal');browser('a','set','viewport','1440','900');
+
   browser('b','reload');waitFor('b',`document.querySelector('.batch-reveal')&&document.querySelector('#pause-reveal')?.innerText.includes('Resume')`,'Blair restores paused verdict');
   const restored=jsonEval('b',`({step:document.querySelector('.reveal-step')?.innerText.trim(),timer:Number(document.querySelector('#timer-value')?.innerText),question:document.querySelector('.reveal-question')?.innerText.trim()})`);
   check(restored.step===paused.step&&restored.question===paused.question&&restored.timer<=paused.timer&&restored.timer>0,'Blair refresh restores the same paused beat without resetting the deadline');

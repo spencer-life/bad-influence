@@ -11,7 +11,7 @@
     "start": "node server.mjs",
     "dev": "node scripts/build-worker.mjs && wrangler dev --ip 127.0.0.1 --port 8787",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check server.mjs && node --check shared/engine.mjs && node --check public/app.js && node --check public/demo.js && node --check public/motion.js && node --check public/audio.js && node --check public/sw.js && node --check worker.mjs && node --check scripts/build-worker.mjs && node --check scripts/sync-gsap.mjs",
+    "check": "node --check server.mjs && node --check shared/engine.mjs && node --check public/app.js && node --check public/demo.js && node --check public/motion.js && node --check public/audio.js && node --check public/verdicts.js && node --check public/sw.js && node --check worker.mjs && node --check scripts/build-worker.mjs && node --check scripts/sync-gsap.mjs",
     "build": "node scripts/build-worker.mjs",
     "deploy": "node scripts/build-worker.mjs && wrangler deploy",
     "test:browser": "node tests/browser-game.mjs",
