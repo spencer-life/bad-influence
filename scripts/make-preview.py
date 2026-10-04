@@ -13,6 +13,7 @@ for path in [
     "shared/engine.mjs",
     "public/demo.js",
     "public/motion.js",
+    "public/audio.js",
     "public/app.js",
 ]:
     text = (ROOT / path).read_text()

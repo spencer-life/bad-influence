@@ -3,6 +3,47 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Five-question batches, timed exposure and audio
+
+The local candidate passes 67 application tests and 27 template tests, syntax,
+build, formatting, Markdown and security checks. Engine/DO coverage includes
+private per-player cursors, pooled phase expiry, published-only scoring/history,
+late alarms, skipped cards, lineup changes, deduplication and pause/resume.
+The real workerd/SQLite test restores private batch choices and paused exposure
+and reveal positions after abrupt runtime restarts. Actual Durable Object alarms
+publish successive scores without polling, preserving remaining reveal time.
+
+Two independent player profiles and a read-only display completed the entire
+five-question game on local workerd/SQLite: five answers, then five predictions,
+a 3.2-second exposure and ten automatic eight-second verdicts, ending at matching
+225/−25 scores. The [batch game report](qa-batch-local/browser-game.md) covers
+future-answer/score privacy, independent progress, pause/resume by either player,
+refresh without deadline reset, keyboard radios, reduced motion, 320px home and
+answer reflow, 390px reveal reflow, unique IDs and clean browser logs.
+A local recording is `artifacts/bad-influence-batch.webm`.
+
+Audio checks observe actual browser AudioContext/oscillator starts, gesture
+unlock, separate music/effects controls and per-device preference isolation and
+persistence. Unit tests cover cue deduplication, hidden-tab silence, rejected API
+fallback, cleanup and bounded scheduling after a delayed timer. These checks do
+not assess human-perceived sound quality.
+
+The [classic compatibility motion report](qa-batch-classic-local/browser-motion.md)
+also completes the original four-round timed game at 70/110, with private expiry,
+GSAP interruption/reduced-motion behavior, clock skew and refresh recovery.
+The existing deck, original prompt IDs, production account, SQLite binding,
+rate limits and GSAP dependency are preserved. The version-eight app-shell cache
+includes the new audio module; private API state is never cached.
+
+Independent visual review found no material design changes needed. Its pause
+notice nickname-injection finding was fixed by escaping the name before HTML
+rendering. The [hostile-nickname regression](qa-batch-local/browser-nickname.md)
+passes against the rebuilt SQLite Worker: literal nickname text, no injected tag
+and paused state preserved. The [standalone preview](qa-batch-preview/preview.md)
+completed five answers/predictions and ten automatic verdicts; a separate skip
+probe verified explicit privacy copy, unchanged scores and automatic advance.
+The candidate still requires live HTTPS deployment verification.
+
 ## GSAP and installed animation skills
 
 GSAP 3.15.0 now coordinates the real phase slides, staggered question/choice

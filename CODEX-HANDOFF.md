@@ -20,15 +20,27 @@ the authoritative rules engine. The local Node `server.mjs` is an inherited
 in-memory reference server, not production storage. The client retries an
 ambiguous network action with the same action ID and reconciles from state.
 
-Rooms optionally use 30/60 seconds per answer and prediction phase; the default
-is untimed. `phaseDeadline` is persisted and the alarm schedules the earliest
-phase, host-grace or room-expiry deadline. Timeout voids a round privately
-without scoring. Accepted command retries stay acknowledged across expiry.
-The GSAP motion upgrade is tracked in issue #11. Locally served GSAP 3.15.0
-timelines run once per real phase or locked-choice transition,
-with scoped cleanup and live reduced-motion cancellation. CSS handles simple
-control feedback. Countdown updates avoid full rendering. See
-`docs/motion-implementation.md` for skills, dependency and preview instructions.
+New rooms default to five-question batches, with optional 10/15-question games.
+Players seal their own five answers, then five predictions, before a single
+3.2-second exposure interlude. The server publishes one prediction every eight
+seconds and applies only its points at that moment. Any player can pause/resume;
+displays are read-only. Refresh and durable restart preserve the same beat and
+remaining time. Published results remain available for review at the end.
+See `docs/game-flow.md` for private cursors, timeout/skip/departure behavior.
+
+Answer and prediction phases are untimed by default. Optional 30/60-second
+per-question budgets pool into 150/300 seconds for each five-question phase.
+Incomplete cards expire privately without scoring; fully sealed cards survive.
+Classic clients and stored rooms retain the original 4/8/12-round rules, clocks
+and Continue controls. The additive room schema remains version 1.
+
+Locally served GSAP 3.15.0 is still the sole animation engine. Finite timelines
+run once per personal question, exposure or published verdict, with scoped
+cleanup and live reduced-motion cancellation. CSS handles simple control feedback.
+Native Web Audio adds original synthesized music during answer/prediction,
+exposure tension and lock/correct/wrong/skip/final cues. Per-device Music/Effects
+preferences are separate; gesture unlock and hidden-tab silence keep audio from
+blocking play. See `docs/motion-implementation.md`.
 
 The design keeps warm paper and charcoal with richer cherry, burgundy and coral,
 plus the user-approved cartoon devil. Three transparent local WebP poses cover
@@ -51,9 +63,23 @@ The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
 
-## Delivered playtest
+## Batch release candidate
 
-HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. Current Cloudflare
+Issue #15 owns branch `feat/batch-exposure-audio`. Local verification passed
+67 application tests, 27 template tests, security checks and actual SQLite
+restart/alarm checks. Two independent player profiles plus a read-only display
+completed all five private answers/predictions and ten automatic verdicts, with
+matching 225/−25 scores. Pause, refresh, per-device audio, keyboard controls,
+reduced motion and 320px reflow passed. See `docs/qa-batch-local/` and the classic
+compatibility motion game in `docs/qa-batch-classic-local/`. The five-question
+standalone demo and skip screen passed (`docs/qa-batch-preview/`); the pause-name
+escaping regression passed on the SQLite Worker. No human listening review has
+been performed.
+The current application candidate is awaiting deployment and live verification.
+
+## Earlier delivered playtests
+
+HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. The earlier GSAP Cloudflare
 version `b41cefaf-7332-4278-852b-1e5dac6877fe` is deployed from application commit
 `e218f7b99f7dd1d58aa7240e7449f7ce52f04424`. The GSAP release passes 49 application
 tests and 27 template tests, security checks, dependency audit and independent

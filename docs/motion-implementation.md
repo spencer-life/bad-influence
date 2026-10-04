@@ -15,6 +15,17 @@ acknowledgement cannot rebuild the screen and truncate its entrance.
 Animation never defers game state, submissions or private-content replacement.
 The moving mascot uses the approved three WebP poses; its limbs are not rigged.
 
+Batch rooms key entrances by the personal card and published reveal beat as
+well as the phase. A single exposure screen precedes five question reveals;
+one prediction is published every eight seconds, with named verdicts and a
+finite spotlight entrance. Pause/resume keeps the room's beat and remaining
+duration without replaying an entrance. Native Web Audio in `public/audio.js`
+provides original answer/prediction music, exposure tension, lock clicks,
+correct/wrong cues and a finale. Separate saved music/effect controls and an
+explicit Enable audio button support gesture unlock after refresh. Hidden tabs
+go silent, delayed scheduling drops missed notes, and unavailable audio leaves
+gameplay intact. No second animation runtime or audio package was added.
+
 ## Dependency and offline delivery
 
 `package.json` and `pnpm-lock.yaml` pin GSAP, and the Aube build policy denies its
@@ -31,7 +42,7 @@ After changing the pinned version, run `aube install`, then `aube run vendor:gsa
 The build checks that the committed browser asset matches the installed pinned
 package before copying the shell. The app check/test/build tasks depend on one
 `app:install` task with a frozen lockfile, so the existing template's CI entrypoint
-also works on a clean checkout. The version-seven service-worker shell caches GSAP,
+also works on a clean checkout. The version-eight service-worker shell caches GSAP and audio,
 and `scripts/make-preview.py` embeds it into the offline standalone HTML.
 
 ## Skills actually applied

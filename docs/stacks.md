@@ -16,7 +16,12 @@ is not online multiplayer.
 
 Production is `worker.mjs`: one SQLite-backed Durable Object per room, serialized
 mutations, durable acknowledgements, private snapshots, action deduplication,
-server-owned deadlines and SSE updates. `server.mjs` is the inherited in-memory
+server-owned deadlines and SSE updates. New UI rooms use five-question batches
+and automatic per-prediction reveals; stored classic rooms retain their rules.
+[The game protocol](game-flow.md) owns cursors, privacy, scoring and pause timing.
+`public/audio.js` provides original native Web Audio music/effects with local
+preferences and gesture unlock; it adds no dependency or remote asset.
+`server.mjs` is the inherited in-memory
 reference transport. Deploying static assets alone cannot provide multiplayer.
 Keep production room data separate from ignored local `.wrangler/` state.
 
