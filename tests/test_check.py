@@ -144,6 +144,17 @@ class RepositoryCheckTests(unittest.TestCase):
         errors = check(self.root)
         self.assertTrue(any("must not be committed" in error for error in errors))
 
+    def test_environment_example_is_allowed_but_private_values_are_rejected(
+        self,
+    ) -> None:
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        (self.root / ".env.example").write_text("HOST=127.0.0.1\n", encoding="utf-8")
+        subprocess.run(["git", "add", ".env.example"], cwd=self.root, check=True)
+        self.assertEqual(check(self.root), [])
+        (self.root / ".env.private").write_text("local-only\n", encoding="utf-8")
+        subprocess.run(["git", "add", ".env.private"], cwd=self.root, check=True)
+        self.assertTrue(any(".env.private" in error for error in check(self.root)))
+
     def test_untracked_local_issue_files_are_allowed(self) -> None:
         issue = self.root / ".issues/123.md"
         issue.parent.mkdir()

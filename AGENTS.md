@@ -31,3 +31,20 @@ Read supporting guidance when the task needs it, before the relevant operation:
 | Creating a local-only project | [Local setup](docs/local-projects.md) |
 | Updating this reusable foundation | [Template maintenance](docs/template-maintenance.md) |
 | Preparing a PR | [Contributing](CONTRIBUTING.md) |
+
+## Bad Influence application
+
+- Retain the dependency-free browser and shared rules engine. The production
+  backend is `worker.mjs`, with one SQLite-backed Durable Object per room.
+- Run `intent list` before substantive JavaScript work; there are currently no
+  third-party application packages. Use pinned mise tools and Aube scripts.
+- For UI changes, load the project `web-design-guidelines` skill and fetch its
+  current Vercel guidelines. For the invitation/home surface, use an available
+  local design skill within its scope; preserve `DESIGN.md` and native controls.
+- Backend changes require persistence, privacy, concurrent-action, and retry
+  tests. Before deploying, complete `tests/browser-game.mjs` with independent
+  browser sessions against the durable backend. Recheck the deployed URL.
+- Never cache API responses or credentials. Acknowledge accepted commands only
+  after durable commit. Keep room storage local during development.
+- The inherited Node server remains a reference playtest transport; it is not
+  the production deployment. Do not serve the static shell as multiplayer.

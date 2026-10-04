@@ -19,3 +19,9 @@ dist/
 build/
 coverage/
 .DS_Store
+
+# Local Durable Object state and generated browser reports
+.wrangler/
+artifacts/
+.mise/*
+!.mise/locks/

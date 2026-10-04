@@ -1,0 +1,209 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker, { Room } from '../worker.mjs';
+
+class FakeStorage {
+  values = new Map();
+  alarm = null;
+  failPut = false;
+  async get(key) { return structuredClone(this.values.get(key)); }
+  async put(key, value) {
+    if (this.failPut) { this.failPut = false; throw new Error('injected storage failure'); }
+    this.values.set(key, structuredClone(value));
+  }
+  async delete(key) { this.values.delete(key); }
+  async deleteAll() { this.values.clear(); this.alarm = null; }
+  async setAlarm(time) { this.alarm = time; }
+}
+class FakeState {
+  storage = new FakeStorage();
+  blockConcurrencyWhile(callback) { return callback(); }
+}
+const env = { ROOM_LIMITER: { limit: async () => ({ success: true }) } };
+const req = (path, method = 'GET', data, token) => new Request(`https://room.test${path}`, {
+  method,
+  headers: { ...(data === undefined ? {} : { 'content-type': 'application/json' }), ...(token ? { authorization: `Bearer ${token}` } : {}) },
+  body: data === undefined ? undefined : JSON.stringify(data)
+});
+async function makeRoom() {
+  const state = new FakeState(), room = new Room(state, env);
+  const response = await room.fetch(req('/create', 'POST', { code: 'ABC234', name: 'Avery', rounds: 4 }));
+  assert.equal(response.status, 201);
+  return { state, room, host: await response.json() };
+}
+
+test('room credentials and accepted actions survive a Durable Object restart', async () => {
+  const { state, room, host } = await makeRoom();
+  const joinedResponse = await room.fetch(req('/join', 'POST', { name: 'Jordan', requestId: 'join-request-001' }));
+  const joined = await joinedResponse.json();
+  const again = await (await room.fetch(req('/join', 'POST', { name: 'Jordan', requestId: 'join-request-001' }))).json();
+  assert.deepEqual(again, joined);
+  assert.equal(room.room.players.length, 2);
+  await room.fetch(req('/actions', 'POST', { id: 'accept-host-001', type: 'accept', accepted: true }, host.token));
+
+  const restarted = new Room(state, env);
+  const stateResponse = await restarted.fetch(req('/state', 'GET', undefined, joined.token));
+  assert.equal(stateResponse.status, 200);
+  const view = await stateResponse.json();
+  assert.equal(view.players.length, 2);
+  assert.equal(view.players.find(player => player.id === host.playerId).accepted, true);
+  assert.ok(state.storage.alarm > Date.now());
+});
+
+test('failed durable writes leave the cached and stored game unchanged', async () => {
+  const { state, room, host } = await makeRoom();
+  const revision = room.room.revision;
+  state.storage.failPut = true;
+  const response = await room.fetch(req('/actions', 'POST', { id: 'accept-host-fail', type: 'accept', accepted: true }, host.token));
+  assert.equal(response.status, 500);
+  assert.equal(room.room.revision, revision);
+  assert.equal(state.storage.values.get('room').revision, revision);
+  assert.equal(room.room.players[0].accepted, false);
+});
+
+test('concurrent repeated join requests serialize to one credential and one player', async () => {
+  const { room } = await makeRoom();
+  const payload = { name: 'Jordan', requestId: 'join-request-002' };
+  const [a, b] = await Promise.all([room.fetch(req('/join', 'POST', payload)), room.fetch(req('/join', 'POST', payload))]);
+  const [first, second] = await Promise.all([a.json(), b.json()]);
+  assert.deepEqual(first, second);
+  assert.equal(room.room.players.length, 2);
+});
+
+test('a new player becomes host when the prior host left the lobby', async () => {
+  const { room, host } = await makeRoom();
+  const guest = await (await room.fetch(req('/join', 'POST', { name: 'Jordan' }))).json();
+  await room.fetch(req('/actions', 'POST', { id: 'host-leaves-001', type: 'leave' }, host.token));
+  assert.equal(room.room.hostId, guest.playerId);
+  await room.fetch(req('/actions', 'POST', { id: 'guest-leaves-001', type: 'leave' }, guest.token));
+  assert.equal(room.room.hostId, null);
+  const newcomer = await (await room.fetch(req('/join', 'POST', { name: 'Riley' }))).json();
+  assert.equal(room.room.hostId, newcomer.playerId);
+  assert.equal(room.room.players.some(player => player.id === newcomer.playerId), true);
+});
+
+test('expired rooms are deleted on request after a restart', async () => {
+  const { state, room, host } = await makeRoom();
+  const stale = structuredClone(room.room);
+  stale.updatedAt = Date.now() - 2 * 60 * 60 * 1000 - 1;
+  await state.storage.put('room', stale);
+  const restarted = new Room(state, env);
+  const response = await restarted.fetch(req('/state', 'GET', undefined, host.token));
+  assert.equal(response.status, 404);
+  assert.equal(state.storage.values.has('room'), false);
+});
+
+test('invalid schema, origin, methods, and oversized payloads are rejected', async () => {
+  const { room, host } = await makeRoom();
+  const wrongMethod = await room.fetch(req('/join', 'GET'));
+  assert.equal(wrongMethod.status, 405);
+  const invalidId = await room.fetch(req('/join', 'POST', { name: 'Jordan', requestId: 'short' }));
+  assert.equal(invalidId.status, 400);
+  const prototypeId = await room.fetch(req('/join', 'POST', { name: 'Jordan', requestId: '__proto__' }));
+  assert.equal(prototypeId.status, 400);
+  assert.equal(room.room.players.length, 1);
+
+  const huge = new Request('https://room.test/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'J', extra: 'x'.repeat(5000) }) });
+  assert.equal((await room.fetch(huge)).status, 413);
+  assert.equal((await room.fetch(req('/state', 'GET', undefined, host.token))).status, 200);
+});
+
+test('API rejects cross-origin writes and returns uncached JSON 404 without app fallback', async () => {
+  const rooms = new Map();
+  const limiter = { limit: async () => ({ success: true }) };
+  const namespace = {
+    idFromName: name => name,
+    get: name => {
+      if (!rooms.has(name)) rooms.set(name, new Room(new FakeState(), { ROOM_LIMITER: limiter }));
+      return { fetch: request => rooms.get(name).fetch(request) };
+    }
+  };
+  const env = { ROOMS: namespace, API_LIMITER: limiter, ROOM_LIMITER: limiter, ASSETS: { fetch: async () => new Response('asset missing', { status: 404 }) } };
+  const badOrigin = await worker.fetch(new Request('https://bad-influence.example/api/rooms', {
+    method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Avery', rounds: 4 })
+  }), env);
+  assert.equal(badOrigin.status, 403);
+
+  const missing = await worker.fetch(new Request('https://bad-influence.example/api/unknown'), env);
+  assert.equal(missing.status, 404);
+  assert.match(missing.headers.get('content-type'), /application\/json/);
+  assert.equal(missing.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await missing.json(), { error: 'That game endpoint does not exist.' });
+});
+
+test('host grace survives joins and a backpressured stream closes through host handover', async () => {
+  const { state, room, host } = await makeRoom();
+  const guest = await (await room.fetch(req('/join', 'POST', { name: 'Jordan' }))).json();
+  const hostStream = await room.fetch(req('/events', 'GET', undefined, host.token));
+  await room.serial;
+  const guestStream = await room.fetch(req('/events', 'GET', undefined, guest.token));
+  await room.serial;
+  const guestReader = guestStream.body.getReader();
+  await guestReader.read();
+
+  const hostClient = [...room.clients.entries()].find(([, client]) => client.identity.id === host.playerId);
+  for (let count = 0; count < 7; count++) {
+    room.broadcast();
+    await guestReader.read();
+  }
+  await room.serial;
+  assert.equal(room.clients.has(hostClient[0]), false);
+  assert.ok(room.hostOfflineSince);
+  assert.ok(state.storage.alarm <= room.hostOfflineSince + 25_000);
+  assert.ok(state.storage.alarm < Date.now() + 60_000);
+
+  room.hostOfflineSince = Date.now() - 26_000;
+  await state.storage.put('hostOfflineSince', room.hostOfflineSince);
+  await room.alarm();
+  assert.equal(room.room.hostId, guest.playerId);
+  assert.equal(room.hostOfflineSince, null);
+  assert.ok(state.storage.alarm > Date.now());
+  await guestReader.cancel();
+  await room.serial;
+  await hostStream.body.cancel();
+});
+
+test('display creation after host disconnect preserves the grace alarm', async () => {
+  const { state, room, host } = await makeRoom();
+  const guest = await (await room.fetch(req('/join', 'POST', { name: 'Jordan' }))).json();
+  const guestStream = await room.fetch(req('/events', 'GET', undefined, guest.token));
+  await room.serial;
+  const guestReader = guestStream.body.getReader();
+  await guestReader.read();
+
+  const hostStream = await room.fetch(req('/events', 'GET', undefined, host.token));
+  await room.serial;
+  const hostReader = hostStream.body.getReader();
+  await hostReader.read();
+  await hostReader.cancel();
+  await room.serial;
+  const graceAlarm = state.storage.alarm;
+  assert.ok(room.hostOfflineSince);
+
+  await room.fetch(req('/display', 'POST', {}));
+  assert.equal(state.storage.alarm, graceAlarm);
+  assert.ok(state.storage.alarm < Date.now() + 60_000);
+  await guestReader.cancel();
+  await room.serial;
+});
+
+test('a stalled join body times out without blocking state reads or the room queue', async () => {
+  const state = new FakeState();
+  const room = new Room(state, { ...env, BODY_READ_TIMEOUT_MS: 30 });
+  const created = await room.fetch(req('/create', 'POST', { code: 'ABC234', name: 'Avery', rounds: 4 }));
+  const host = await created.json();
+  const stalled = new Request('https://room.test/join', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: new ReadableStream({ start() {} }),
+    duplex: 'half'
+  });
+  const pendingJoin = room.fetch(stalled);
+  const stateResponse = await room.fetch(req('/state', 'GET', undefined, host.token));
+  assert.equal(stateResponse.status, 200);
+  assert.equal((await stateResponse.json()).players.length, 1);
+  const joinResponse = await pendingJoin;
+  assert.equal(joinResponse.status, 408);
+  assert.equal(room.room.players.length, 1);
+});
