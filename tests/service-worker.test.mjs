@@ -35,3 +35,27 @@ test('active worker serves its coherent cached release instead of mixing new net
   await response;assert.deepEqual(keys,['/app.js']);assert.equal(network.length,0);
   assert.ok(!source.includes('self.skipWaiting()'));
 });
+test('offline shell installation includes every local JavaScript module dependency', async () => {
+  const listeners = {};
+  let shell;
+  runInNewContext(source, {
+    self: { addEventListener: (event, callback) => listeners[event] = callback },
+    caches: { open: async () => ({ addAll: async paths => { shell = [...paths]; } }) },
+  });
+  let installation;
+  listeners.install({ waitUntil: promise => { installation = promise; } });
+  await installation;
+  const visited = new Set();
+  async function verifyModule(path) {
+    if (visited.has(path)) return;
+    visited.add(path);
+    assert.ok(shell.includes(path), `Offline shell must include ${path}`);
+    const file = path.startsWith('/shared/') ? `..${path}` : `../public${path}`;
+    const module = await readFile(new URL(file, import.meta.url), 'utf8');
+    for (const match of module.matchAll(/^import\s+.*?from\s+['"]([^'"]+)['"]/gm)) {
+      const dependency = new URL(match[1], `https://game.example${path}`).pathname;
+      await verifyModule(dependency);
+    }
+  }
+  await verifyModule('/app.js');
+});

@@ -16,7 +16,18 @@ The desktop play screen uses two columns: prompt/context on the left, answer or 
 
 Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Do not add sound until there is a mute control and desktop-only games avoid duplicated audio.
 
-The only initial phase animation is a short transform/opacity entrance. Motion is a finishing tool, not a substitute for layout. Any future timer needs a clear reason and must not punish somebody for an accessibility need or a slow connection.
+Motion marks a real change: staggered question/choice entrances, acknowledged
+lock-in feedback, scored reveal cards and a brief final-score celebration.
+Use transform/opacity, short ease-out transitions and immediate access to
+controls. Do not replay entrances on presence changes, repeated snapshots or
+selection updates. Cancel stale effects when the phase changes, and respect
+reduced motion at load and when the preference changes.
+
+Pace is a room choice: untimed by default, or 30/60 seconds per answer and
+prediction phase. Deadlines belong to the server and survive reloads; the
+client renders elapsed time without re-rendering the whole screen. Expiry skips
+privately without scoring. Reveals and final standings remain unhurried.
+Do not announce the clock every second or pulse/flashing-animate urgency.
 
 ## Evidence actually consulted
 

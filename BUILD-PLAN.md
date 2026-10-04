@@ -55,7 +55,7 @@ Keep the current desktop-first, full-device play model. The player flow, stakes,
 
 The next functional convenience is a QR code containing the ordinary room invite URL. It must not contain player credentials. Room-code entry and copy-link joining remain available when scanning fails. No separate controller app is needed.
 
-Polish the missing connection edges on a live backend: slow request, lost response after a successful action, mobile sleep/resume, someone disappearing mid-round, host recovery, expired room, and a reconnect after deployment. Avoid timers until a playtest establishes that pacing needs them. Do not rewrite into a heavier framework simply to match a template; introduce a framework or library only for a concrete maintainability or capability gain.
+Polish the missing connection edges on a live backend: slow request, lost response after a successful action, mobile sleep/resume, someone disappearing mid-round, host recovery, expired room, and a reconnect after deployment. The user's motion continuation adds optional 30/60-second phase timers, while untimed play remains the default. Deadlines persist on the server; expiry skips privately without scoring. Do not rewrite into a heavier framework simply to match a template; introduce a framework or library only for a concrete maintainability or capability gain.
 
 The 60-question deck is enough to prove the loop, not enough to declare long-term replayability solved. First playtest whether stakes create amusing risk and whether every option feels plausible. Then improve weak prompts and pack mixing before multiplying the content count. Keep adult humor opt-in, non-graphic and skippable. No psychological scoring, forced drinking or compelled intimate disclosures.
 

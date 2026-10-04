@@ -18,12 +18,13 @@ export function cleanName(value) {
 function makePlayer(name) {
   return { id: uid(), token: uid() + uid(), name: cleanName(name), score: INITIAL_SCORE, hits: 0, attempts: 0, accepted: false, seenActions: [] };
 }
-export function createRoom(code, { name, pack = 'after-hours', rounds = 8 } = {}) {
+export function createRoom(code, { name, pack = 'after-hours', rounds = 8, phaseSeconds = 0 } = {}) {
   assert(Object.hasOwn(PACK_LABELS, pack), 'Choose one of the available tones.');
   assert([4,8,12].includes(rounds), 'Choose 4, 8, or 12 rounds.');
+  assert([0,30,60].includes(phaseSeconds), 'Choose no timer, 30 seconds, or 60 seconds.');
   const player = makePlayer(name);
   const now = Date.now();
-  return { schema: 1, code, revision: 0, pack, totalRounds: rounds, phase: 'lobby', players: [player], hostId: player.id, displays: [], roundIndex: -1, round: null, deck: [], createdAt: now, updatedAt: now, notice: '' };
+  return { schema: 1, code, revision: 0, pack, totalRounds: rounds, phaseSeconds, phaseStartedAt: null, phaseDeadline: null, phase: 'lobby', players: [player], hostId: player.id, displays: [], roundIndex: -1, round: null, deck: [], createdAt: now, updatedAt: now, notice: '' };
 }
 export function credentials(room, player) {
   return { code: room.code, playerId: player.id, token: player.token, role: 'player' };
@@ -51,6 +52,13 @@ export function authenticate(room, token) {
   return { id: display.id, role: 'display' };
 }
 export function touch(room) { room.revision++; room.updatedAt = Date.now(); }
+/** Check the engine's retry gate after expiry has been persisted and before unseen actions are rejected. */
+export function isAcceptedRetry(room, identity, action) {
+  if (identity?.role !== 'player' || !room.players.some(player => player.id === identity.id)) return false;
+  return !!action && typeof action === 'object' && typeof action.type === 'string' &&
+    typeof action.id === 'string' && action.id.length >= 8 && action.id.length <= 80 &&
+    room.players.find(player => player.id === identity.id).seenActions.includes(action.id);
+}
 function shuffle(values) {
   const result = [...values];
   for (let i = result.length - 1; i > 0; i--) {
@@ -61,12 +69,17 @@ function shuffle(values) {
 }
 function beginRound(room) {
   room.roundIndex++;
-  if (room.roundIndex >= room.totalRounds) { room.phase = 'finished'; return; }
+  if (room.roundIndex >= room.totalRounds) { room.phase = 'finished'; clearPhase(room); return; }
   const players = room.players;
   const offset = 1 + room.roundIndex % (players.length - 1);
   room.round = { id: uid(), questionId: room.deck[room.roundIndex], answers: {}, predictions: {}, ready: [], skipped: false, results: null,
     targets: Object.fromEntries(players.map((p,i) => [p.id, players[(i+offset)%players.length].id])) };
-  room.phase = 'answer'; room.notice = '';
+  room.phase = 'answer'; room.notice = ''; startPhase(room);
+}
+function clearPhase(room) { room.phaseStartedAt = null; room.phaseDeadline = null; }
+function startPhase(room, now = Date.now()) {
+  room.phaseStartedAt = now;
+  room.phaseDeadline = room.phaseSeconds ? now + room.phaseSeconds * 1000 : null;
 }
 function start(room) {
   assert(room.players.length >= 2, 'At least two players need to join.');
@@ -85,6 +98,18 @@ function reveal(room) {
     return { playerId: p.id, targetId, guess: guess.option, actual, stake: guess.stake, correct, delta, score: p.score };
   });
   room.phase = 'reveal';
+  clearPhase(room);
+}
+/** Void an overdue answer or prediction phase once, without exposing its private choices. */
+export function expirePhase(room, now = Date.now()) {
+  if (!room.phaseDeadline || !['answer','predict'].includes(room.phase) || now < room.phaseDeadline) return false;
+  room.round.skipped = true;
+  room.round.results = null;
+  room.phase = 'reveal';
+  room.notice = 'Time is up. No points gained or lost.';
+  clearPhase(room);
+  touch(room);
+  return true;
 }
 function removePlayer(room, id) {
   assert(room.players.some(p => p.id === id), 'That player is no longer in this room.');
@@ -92,9 +117,11 @@ function removePlayer(room, id) {
   if (room.hostId === id) room.hostId = room.players[0]?.id || null;
   if (room.players.length < 2) {
     room.phase = 'lobby'; room.round = null; room.roundIndex = -1;
+    clearPhase(room);
     room.notice = 'Someone left. Add a player to start a fresh game.';
   } else if (room.phase === 'answer' || room.phase === 'predict') {
     room.round.skipped = true; room.round.results = null; room.phase = 'reveal';
+    clearPhase(room);
     room.notice = 'The lineup changed. This round was voided without scoring.';
   } else if (room.phase === 'reveal' && room.players.every(p => room.round.ready.includes(p.id))) {
     beginRound(room);
@@ -125,7 +152,7 @@ export function applyAction(room, identity, action, onlineIds = null) {
       assert(choice(action.option), 'Choose one of the four answers.');
       assert(!Object.hasOwn(r.answers,p.id), 'Your answer is already locked.', 409);
       r.answers[p.id] = action.option;
-      if (room.players.every(x => Object.hasOwn(r.answers,x.id))) room.phase = 'predict';
+      if (room.players.every(x => Object.hasOwn(r.answers,x.id))) { room.phase = 'predict'; startPhase(room); }
       break;
     case 'predict':
       assert(room.phase === 'predict', 'Predictions are not open for this round.', 409);
@@ -138,6 +165,7 @@ export function applyAction(room, identity, action, onlineIds = null) {
     case 'skip':
       assert(['answer','predict'].includes(room.phase), 'This round has already ended.', 409);
       r.skipped = true; r.results = null; room.phase = 'reveal';
+      clearPhase(room);
       // Do not publish who skipped, or any answers from a skipped round.
       room.notice = 'Prompt skipped. No points gained or lost.'; break;
     case 'continue':
@@ -149,6 +177,7 @@ export function applyAction(room, identity, action, onlineIds = null) {
       assert(p.id === room.hostId, 'Only the host can open a rematch.', 403);
       assert(room.phase === 'finished', 'Finish this game first.', 409);
       room.phase = 'lobby'; room.round = null; room.roundIndex = -1;
+      clearPhase(room);
       room.notice = 'Same people, fresh game. Confirm the tone to play again.';
       for (const player of room.players) player.accepted = false;
       break;
@@ -170,6 +199,7 @@ export function snapshot(room, identity, onlineIds = new Set()) {
   const canReveal = r && room.phase === 'reveal' && !r.skipped;
   return {
     code: room.code, revision: room.revision, pack: room.pack, packLabel: PACK_LABELS[room.pack], phase: room.phase,
+    phaseSeconds: room.phaseSeconds ?? 0, phaseStartedAt: room.phaseStartedAt ?? null, phaseDeadline: room.phaseDeadline ?? null, serverNow: Date.now(),
     totalRounds: room.totalRounds, roundNumber: Math.min(room.totalRounds, Math.max(0,room.roundIndex+1)), roundId: r?.id || null,
     question: r ? questionById.get(r.questionId) : null,
     role: identity.role, selfId: self?.id || null, hostId: room.hostId, isHost: self?.id === room.hostId,

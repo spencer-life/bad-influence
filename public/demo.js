@@ -1,7 +1,7 @@
 import { createRoom, joinPlayer, credentials, authenticate, applyAction, snapshot } from '../shared/engine.mjs';
 /** Local simulation only. Not a substitute for cross-device multiplayer. */
 export function createDemo(onChange) {
-  const room = createRoom('DEMO42',{ name:'You', pack:'after-hours', rounds:4 });
+  const room = createRoom('DEMO42',{ name:'You', pack:'after-hours', rounds:4, phaseSeconds:0 });
   const player = credentials(room,room.players[0]);
   const bot = joinPlayer(room,'Jules');
   const identity = authenticate(room,player.token), botIdentity = authenticate(room,bot.token);

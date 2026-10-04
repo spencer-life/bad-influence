@@ -14,3 +14,13 @@ and spacing within its landing-page scope. Multiplayer interaction uses native
 HTML controls, the included product/design brief and the Vercel guidelines.
 Modern web guidance informed native validation/error announcement behavior.
 No React migration or heavy UI dependency was introduced for these skills.
+
+The motion continuation consulted local `animate` and its recipes, GSAP core,
+timeline and performance guidance, and Motion guidance. The `find-skills`
+leaderboard/search identified the official
+[GreenSock GSAP skills](https://github.com/greensock/gsap-skills); those skills
+were already available locally. Native CSS transitions and the Web Animations
+API cover this game's short entrances, feedback and coordinated reveals, so
+there is no additional runtime dependency. Modern web guidance was searched
+before client implementation, and Vercel's current interface guidelines were
+retrieved again for the motion/accessibility review.

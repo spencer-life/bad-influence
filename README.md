@@ -19,6 +19,16 @@ Choose Mild, After hours, or Couples and four, eight, or twelve rounds. Each
 round has a private answer, a prediction with 10/25/50 points, and a reveal.
 Anyone can skip a prompt without penalty. There are no accounts or real wagers.
 
+Choose Untimed (the default), 30 seconds, or 60 seconds for each answer and
+prediction phase. Everyone sees the same room deadline, including after a
+refresh. When time runs out, the round skips without exposing private answers
+or changing points. Reveals wait for everyone to continue at their own pace.
+
+Question entrances, lock-in feedback, reveals and final scores have brief
+animations. Reduced-motion preferences remove movement and celebration while
+keeping the game readable and playable. All motion uses local CSS and browser
+APIs, with no remote animation scripts or downloads.
+
 Rooms expire after two hours without a game change, or twelve hours from
 creation. Anyone with the code can join the lobby or open the read-only display.
 Keep the invite among your group. Session credentials stay in the player's
@@ -54,14 +64,18 @@ mise run security
 mise run app:runtime
 # With the durable dev server running, and agent-browser installed:
 BASE_URL=http://127.0.0.1:8787 QA_OUT=docs/qa-worker mise run app:browser
+BASE_URL=http://127.0.0.1:8787 QA_OUT=docs/qa-motion-local mise run app:motion
 ```
 
 CI checks the template infrastructure, JavaScript syntax, game rules, HTTP
 privacy, concurrent actions, persistence failure handling and asset build.
-The runtime test completes a match through two abrupt workerd process restarts
-using actual local SQLite storage. The browser test uses two independent
+The runtime test completes a match through abrupt workerd process restarts,
+then restores a running countdown and observes its alarm over SSE without
+polling, using actual local SQLite storage. The browser test uses two independent
 agent-browser sessions to play all four rounds and compare exact final scores,
 plus refresh, keyboard, mobile reflow and read-only display checks.
+The motion suite checks timed multiplayer, expiry privacy, countdown reloads,
+animation interruption, reduced motion and narrow layouts.
 
 See [QA evidence](docs/QA.md) for tested environments and remaining limits.
 Physical phone installation, smart-TV compatibility and human playtesting
@@ -86,7 +100,8 @@ always receive a fresh authoritative snapshot.
 
 The project follows [project-template](https://github.com/spencer-life/project-template)
 and its [Git workflow](docs/git-workflow.md). Work is tracked in
-[issue #2](https://github.com/spencer-life/bad-influence/issues/2).
+[issue #2](https://github.com/spencer-life/bad-influence/issues/2) and the motion
+continuation in [issue #5](https://github.com/spencer-life/bad-influence/issues/5).
 
 Useful context: [handoff](CODEX-HANDOFF.md), [design direction](DESIGN.md),
 [build plan](BUILD-PLAN.md), and [product brief](PRODUCT.md).

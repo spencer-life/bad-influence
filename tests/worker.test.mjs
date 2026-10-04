@@ -31,6 +31,15 @@ async function makeRoom() {
   assert.equal(response.status, 201);
   return { state, room, host: await response.json() };
 }
+async function startTimedRoom(room, host, seconds = 30) {
+  const guest = await (await room.fetch(req('/join', 'POST', { name: 'Jordan' }))).json();
+  await room.fetch(req('/actions', 'POST', { id: 'timer-accept-a', type: 'accept', accepted: true }, host.token));
+  await room.fetch(req('/actions', 'POST', { id: 'timer-accept-b', type: 'accept', accepted: true }, guest.token));
+  // Change only the fixture's stored option before start to exercise each allowed timer.
+  const next = structuredClone(room.room); next.phaseSeconds = seconds; await room.save(next);
+  await room.fetch(req('/actions', 'POST', { id: 'timer-start-a', type: 'start' }, host.token));
+  return guest;
+}
 
 test('room credentials and accepted actions survive a Durable Object restart', async () => {
   const { state, room, host } = await makeRoom();
@@ -48,6 +57,74 @@ test('room credentials and accepted actions survive a Durable Object restart', a
   assert.equal(view.players.length, 2);
   assert.equal(view.players.find(player => player.id === host.playerId).accepted, true);
   assert.ok(state.storage.alarm > Date.now());
+});
+
+test('a restored timed room schedules its deadline and a late action durably expires before rejection', async () => {
+  const { state, room, host } = await makeRoom();
+  const guest = await startTimedRoom(room, host);
+  const deadline = room.room.phaseDeadline;
+  assert.equal(state.storage.alarm, Math.min(deadline, room.hostOfflineSince + 25_000));
+  const restarted = new Room(state, env);
+  await restarted.init;
+  const roundId = restarted.room.round.id;
+  const accepted = { id: 'accepted-answer-01', type: 'answer', roundId, option: 2 };
+  assert.equal((await restarted.fetch(req('/actions', 'POST', accepted, host.token))).status, 200);
+  const overdue = structuredClone(restarted.room); overdue.phaseDeadline = Date.now() - 1;
+  await state.storage.put('room', overdue);
+  restarted.room = overdue;
+  const retry = await restarted.fetch(req('/actions', 'POST', accepted, host.token));
+  assert.equal(retry.status, 200);
+  const response = await restarted.fetch(req('/actions', 'POST', { id: 'late-answer-0001', type: 'answer', roundId, option: 1 }, guest.token));
+  assert.equal(response.status, 409);
+  assert.equal(restarted.room.phase, 'reveal');
+  assert.equal(restarted.room.round.skipped, true);
+  assert.equal(restarted.room.round.results, null);
+  assert.equal(restarted.room.players[0].score, 100);
+  assert.equal(state.storage.values.get('room').phase, 'reveal');
+  const view = await (await restarted.fetch(req('/state', 'GET', undefined, guest.token))).json();
+  assert.equal(view.notice, 'Time is up. No points gained or lost.');
+  assert.equal(view.answers, null);
+  assert.notEqual(state.storage.alarm, deadline);
+});
+
+test('an elapsed host grace without online players does not create an alarm loop and a later guest takes over', async () => {
+  const { state, room, host } = await makeRoom();
+  const guest = await startTimedRoom(room, host);
+  room.hostOfflineSince = Date.now() - 26_000;
+  await state.storage.put('hostOfflineSince', room.hostOfflineSince);
+  await room.alarm();
+  assert.equal(room.room.hostId, host.playerId);
+  assert.ok(state.storage.alarm > Date.now());
+  assert.notEqual(state.storage.alarm, room.hostOfflineSince + 25_000);
+  const stream = await room.fetch(req('/events', 'GET', undefined, guest.token));
+  await room.serial;
+  assert.equal(room.room.hostId, guest.playerId);
+  await stream.body.cancel(); await room.serial;
+});
+
+test('phase deadline and host grace share the earliest alarm and expiry keeps host handover scheduled', async () => {
+  const { state, room, host } = await makeRoom();
+  const guest = await startTimedRoom(room, host);
+  const guestStream = await room.fetch(req('/events', 'GET', undefined, guest.token));
+  await room.serial;
+  const guestReader = guestStream.body.getReader();
+  await guestReader.read();
+  const deadline = room.room.phaseDeadline;
+  room.hostOfflineSince = Date.now();
+  await state.storage.put('hostOfflineSince', room.hostOfflineSince);
+  await room.scheduleAlarm();
+  assert.equal(state.storage.alarm, room.hostOfflineSince + 25_000);
+  room.hostOfflineSince = Date.now() - 26_000;
+  await state.storage.put('hostOfflineSince', room.hostOfflineSince);
+  const overdue = structuredClone(room.room); overdue.phaseDeadline = Date.now() - 1;
+  await state.storage.put('room', overdue); room.room = overdue;
+  await room.alarm();
+  assert.equal(room.room.phase, 'reveal');
+  assert.equal(room.room.hostId, guest.playerId);
+  assert.equal(room.hostOfflineSince, null);
+  assert.ok(state.storage.alarm > Date.now());
+  assert.notEqual(state.storage.alarm, deadline);
+  await guestReader.cancel(); await room.serial;
 });
 
 test('failed durable writes leave the cached and stored game unchanged', async () => {

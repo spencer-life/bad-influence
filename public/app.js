@@ -1,13 +1,15 @@
 import { createDemo } from './demo.js';
+import { animateLock, animatePhase, resetMotion } from './motion.js';
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const randomId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const params = new URLSearchParams(location.search);
 const PREVIEW_ONLY = globalThis.BAD_INFLUENCE_PREVIEW === true || location.protocol === 'file:';
 let formTab = params.has('room') ? 'join' : 'create';
-let draft = {name:'',code:params.get('room') || '',pack:'after-hours',rounds:8};
+let draft = {name:'',code:params.get('room') || '',pack:'after-hours',rounds:8,phaseSeconds:0};
 let view = null, session = null, demo = null, selection = null, stake = 25, pending = false;
 let lastStage = '', streamAbort = null, toastTimer = null, formMessage = '', fatalMessage = '';
+let timerHandle = 0, phaseEndsAt = null, mainMarkup = '', animateNextSnapshot = false;
 const storageKey = (code,role='player') => `bad-influence:${role}:${code}`;
 function saveSession(value) { try {localStorage.setItem(storageKey(value.code,value.role),JSON.stringify(value));} catch {} }
 function forgetSession() { if(session) try{localStorage.removeItem(storageKey(session.code,session.role));}catch{} }
@@ -32,12 +34,18 @@ async function api(path, data, token, retry = false) {
 }
 function receive(next) {
   if (view && next.code === view.code && next.revision < view.revision) return;
-  const stage=`${next.phase}:${next.roundId || ''}`;
+  const hadView=view!==null;
+  const stage=`${next.code}:${next.phase}:${next.roundId || ''}`;
   const changed=stage!==lastStage;
-  if(changed){selection=null;stake=25;lastStage=stage;}
+  if(changed){selection=null;stake=25;lastStage=stage;resetMotion();}
+  const receivedDeadline = Number.isFinite(next.phaseDeadline) && next.phaseDeadline !== null && Number.isFinite(next.serverNow)
+    ? performance.now() + Math.max(0, next.phaseDeadline - next.serverNow) : null;
+  phaseEndsAt = changed || receivedDeadline === null ? receivedDeadline : phaseEndsAt === null ? receivedDeadline : Math.min(phaseEndsAt, receivedDeadline);
   view=next;fatalMessage='';
   document.title=next.phase==='lobby'?`Room ${next.code} — Bad Influence`:`${next.phase==='finished'?'Final scores':`Round ${next.roundNumber}`} — Bad Influence`;
-  render(changed);
+  const animateStage=changed && (hadView || animateNextSnapshot);
+  animateNextSnapshot=false;
+  render(animateStage,hadView);
 }
 async function connect() {
   streamAbort?.abort();const controller=new AbortController();streamAbort=controller;
@@ -76,10 +84,11 @@ async function connect() {
 }
 function endSession(message='') {
   streamAbort?.abort();streamAbort=null;forgetSession();session=null;demo=null;view=null;pending=false;
-  lastStage='';fatalMessage=message;setRoomUrl(null);status('');render(true);
+  lastStage='';phaseEndsAt=null;cancelTimer();resetMotion();animateNextSnapshot=false;fatalMessage=message;setRoomUrl(null);status('');render(true);
 }
 async function act(type, extra={}) {
   if(pending || !view)return;
+  if(['answer','predict'].includes(type) && locallyExpired()){updateTimer();return;}
   const action={id:randomId(),type,roundId:view.roundId,...extra};
   pending=true;render();
   try {
@@ -96,7 +105,7 @@ async function act(type, extra={}) {
   finally{pending=false;render();}
 }
 function beginDemo() {
-  streamAbort?.abort();view=null;session=null;pending=false;lastStage='';fatalMessage='';
+  streamAbort?.abort();view=null;session=null;pending=false;lastStage='';phaseEndsAt=null;cancelTimer();resetMotion();animateNextSnapshot=true;fatalMessage='';
   setRoomUrl(null);demo=createDemo(receive);status('Solo demo · Jules is simulated · No online room',true);demo.start();
 }
 function playerName(id){return view.players.find(p=>p.id===id)?.name || 'A player';}
@@ -112,7 +121,7 @@ async function leave() {
   endSession();
 }
 function home() {
-  return `<section class="home"><div><p class="overline">The prediction game for questionable company</p><h1>You know them.<span>Sure about that?</span></h1><p class="lede">Pick your answer. Read their mind.<br>Put some points behind that confidence.</p><div class="how"><div><strong>01</strong>Answer privately.</div><div><strong>02</strong>Predict their choice.</div><div><strong>03</strong>Find out, loudly.</div></div></div><section class="entry" aria-label="Start playing"><div class="tabs"><button id="tab-create" aria-pressed="${formTab==='create'}">Create a room</button><button id="tab-join" aria-pressed="${formTab==='join'}">Join a room</button></div><form id="entry-form"><label class="field"><span>Your name</span><input id="player-name" name="nickname" autocomplete="nickname" spellcheck="false" type="text" maxlength="18" required placeholder="e.g. Alex…" value="${esc(draft.name)}"></label>${formTab==='create'?`<div class="fields-row"><label class="field"><span>Tone</span><select id="pack" name="tone"><option value="mild" ${draft.pack==='mild'?'selected':''}>Mild</option><option value="after-hours" ${draft.pack==='after-hours'?'selected':''}>After hours</option><option value="couples" ${draft.pack==='couples'?'selected':''}>Couples</option></select></label><label class="field"><span>Rounds</span><select id="rounds" name="rounds">${[4,8,12].map(n=>`<option value="${n}" ${Number(draft.rounds)===n?'selected':''}>${n}</option>`).join('')}</select></label></div>`:`<label class="field"><span>Room code</span><input id="room-code" name="roomcode" autocomplete="off" spellcheck="false" autocapitalize="characters" type="text" maxlength="12" required placeholder="e.g. ABC234…" value="${esc(draft.code)}"></label>`}<p class="form-error" id="form-error" role="alert" tabindex="-1">${esc(formMessage)}</p><button class="primary" id="enter-room" type="submit">${formTab==='create'?'Make some bad decisions':'Join the game'}</button><p class="fine">Computers or phones. No account. No separate controller needed.</p></form><button class="text-button demo-link" id="try-demo">Try a solo demo first ↗</button><p class="fine">A four-round preview with a simulated opponent.</p></section></section>`;
+  return `<section class="home"><div><p class="overline">The prediction game for questionable company</p><h1>You know them.<span>Sure about that?</span></h1><p class="lede">Pick your answer. Read their mind.<br>Put some points behind that confidence.</p><div class="how"><div><strong>01</strong>Answer privately.</div><div><strong>02</strong>Predict their choice.</div><div><strong>03</strong>Find out, loudly.</div></div></div><section class="entry" aria-label="Start playing"><div class="tabs"><button id="tab-create" aria-pressed="${formTab==='create'}">Create a room</button><button id="tab-join" aria-pressed="${formTab==='join'}">Join a room</button></div><form id="entry-form"><label class="field"><span>Your name</span><input id="player-name" name="nickname" autocomplete="nickname" spellcheck="false" type="text" maxlength="18" required placeholder="e.g. Alex…" value="${esc(draft.name)}"></label>${formTab==='create'?`<div class="fields-row"><label class="field"><span>Tone</span><select id="pack" name="tone"><option value="mild" ${draft.pack==='mild'?'selected':''}>Mild</option><option value="after-hours" ${draft.pack==='after-hours'?'selected':''}>After hours</option><option value="couples" ${draft.pack==='couples'?'selected':''}>Couples</option></select></label><label class="field"><span>Rounds</span><select id="rounds" name="rounds">${[4,8,12].map(n=>`<option value="${n}" ${Number(draft.rounds)===n?'selected':''}>${n}</option>`).join('')}</select></label><label class="field"><span>Time per phase</span><select id="phase-seconds" name="phaseSeconds"><option value="0" ${draft.phaseSeconds===0?'selected':''}>Untimed</option><option value="30" ${draft.phaseSeconds===30?'selected':''}>30 seconds</option><option value="60" ${draft.phaseSeconds===60?'selected':''}>60 seconds</option></select></label></div><p class="fine pace-help">If time runs out, that prompt is skipped for everyone with no score penalty.</p>`:`<label class="field"><span>Room code</span><input id="room-code" name="roomcode" autocomplete="off" spellcheck="false" autocapitalize="characters" type="text" maxlength="12" required placeholder="e.g. ABC234…" value="${esc(draft.code)}"></label>`}<p class="form-error" id="form-error" role="alert" tabindex="-1">${esc(formMessage)}</p><button class="primary" id="enter-room" type="submit">${formTab==='create'?'Make some bad decisions':'Join the game'}</button><p class="fine">Computers or phones. No account. No separate controller needed.</p></form><button class="text-button demo-link" id="try-demo">Try a solo demo first ↗</button><p class="fine">A four-round preview with a simulated opponent. Untimed.</p></section></section>`;
 }
 function statusFor(p) {
   if(!p.online)return 'Disconnected';
@@ -126,10 +135,11 @@ function roster(){return `<aside class="roster"><h2>The company · ${view.player
 function lobby(){
   const isDisplay=view.role==='display';
   const note=view.pack==='couples'?'Flirty date-night choices mixed with Mild and After hours prompts, including innuendo and occasional swearing. Nothing graphic or compulsory.':view.pack==='after-hours'?'Swearing, innuendo, embarrassing hypotheticals, and questionable decisions.':'Lighthearted dilemmas and petty behavior, without sexual prompts.';
-  return `<div class="room-grid"><section><p class="overline">${esc(view.packLabel)} · ${view.totalRounds} rounds</p><h1 id="stage-title" tabindex="-1">Who’s your<br>bad influence?</h1><p class="muted">Send the link, or share this room code.</p><div class="join-code" translate="no" aria-label="Room code ${esc(view.code.split('').join(' '))}">${esc(view.code)}</div><div class="toolbar"><button class="secondary" id="copy-invite">Copy invite link</button>${!isDisplay?`<a href="${esc(shareUrl(true))}" target="_blank" rel="noopener" class="fine">Open optional TV display ↗</a>`:''}</div><div class="tone-note"><h3>${esc(view.packLabel)}</h3><p class="fine">${note} Anyone can skip a prompt without explaining why. Your choices are revealed to this room, not posted publicly.</p>${!isDisplay?`<label class="check-row"><input type="checkbox" id="accept-tone" ${view.self.accepted?'checked':''}><span>I’m 18 or older and happy to play this tone.</span></label>`:'<p class="fine">Each player joins on their own computer or phone.</p>'}</div>${view.notice?`<p class="notice">${esc(view.notice)}</p>`:''}${view.isHost?'<button class="primary" id="start-game">Start the game</button>':`<p class="muted">${isDisplay?'Waiting for everyone to join.':'The host can start once everyone is ready.'}</p>`}</section>${roster()}</div>`;
+  return `<div class="room-grid"><section><p class="overline">${esc(view.packLabel)} · ${view.totalRounds} rounds · ${view.phaseSeconds?`${view.phaseSeconds}s per phase`:'Untimed'}</p><h1 id="stage-title" tabindex="-1">Who’s your<br>bad influence?</h1><p class="muted">Send the link, or share this room code.</p><div class="join-code" translate="no" aria-label="Room code ${esc(view.code.split('').join(' '))}">${esc(view.code)}</div><div class="toolbar"><button class="secondary" id="copy-invite">Copy invite link</button>${!isDisplay?`<a href="${esc(shareUrl(true))}" target="_blank" rel="noopener" class="fine">Open optional TV display ↗</a>`:''}</div><div class="tone-note"><h3>${esc(view.packLabel)}</h3><p class="fine">${note} Anyone can skip a prompt without explaining why. Your choices are revealed to this room, not posted publicly.</p>${!isDisplay?`<label class="check-row"><input type="checkbox" id="accept-tone" ${view.self.accepted?'checked':''}><span>I’m 18 or older and happy to play this tone.</span></label>`:'<p class="fine">Each player joins on their own computer or phone.</p>'}</div>${view.notice?`<p class="notice">${esc(view.notice)}</p>`:''}${view.isHost?'<button class="primary" id="start-game">Start the game</button>':`<p class="muted">${isDisplay?'Waiting for everyone to join.':'The host can start once everyone is ready.'}</p>`}</section>${roster()}</div>`;
 }
 function scoreStrip(){return `<div class="score-strip" aria-label="Scores and player status">${view.players.map(p=>`<div class="mini-player"><strong>${esc(p.name)}${p.id===view.selfId?' (you)':''}</strong><span class="number">${p.score} pts</span><small>${statusFor(p)}</small>${view.isHost && !p.online && p.id!==view.selfId?` <button class="small-button danger" data-remove="${esc(p.id)}">Remove</button>`:''}</div>`).join('')}</div>`;}
-function gameTop(){return `<div class="game-top"><div class="round-meta"><span>Round ${view.roundNumber} / ${view.totalRounds}</span><progress max="${view.totalRounds}" value="${view.roundNumber}" aria-label="Round ${view.roundNumber} of ${view.totalRounds}"></progress></div><span class="phase-label">${{answer:'01 · Answer privately',predict:'02 · Place your prediction',reveal:'03 · The truth comes out'}[view.phase] || ''}</span></div>`;}
+function timerMarkup(){return ['answer','predict'].includes(view.phase) && Number(view.phaseSeconds)>0 && Number.isFinite(view.phaseDeadline) && Number.isFinite(view.serverNow)?`<span class="phase-timer" role="timer" aria-live="off" aria-label="${view.phase==='predict'?'Prediction':'Answer'} time remaining"><span id="timer-value">…</span><span id="timer-unit">s</span><span id="timer-note" hidden>Waiting for the room…</span></span>`:'';}
+function gameTop(){return `<div class="game-top"><div class="round-meta"><span>Round ${view.roundNumber} / ${view.totalRounds}</span><progress max="${view.totalRounds}" value="${view.roundNumber}" aria-label="Round ${view.roundNumber} of ${view.totalRounds}"></progress></div><span class="phase-label">${{answer:'01 · Answer privately',predict:'02 · Place your prediction',reveal:'03 · The truth comes out'}[view.phase] || ''} ${timerMarkup()}</span></div>`;}
 function choices(legend,readonly=false){return `<fieldset class="choice-list"><legend>${esc(legend)}</legend>${view.question.options.map((text,i)=>`<label class="choice"><input type="radio" name="choice" id="choice-${i}" value="${i}" ${selection===i?'checked':''} ${readonly?'disabled':''}><span class="choice-letter" aria-hidden="true">${'ABCD'[i]}</span><span class="choice-text">${esc(text)}</span></label>`).join('')}</fieldset>`;}
 function play(){
   const s=view.self,isDisplay=view.role==='display';const prediction=view.phase==='predict';
@@ -151,32 +161,53 @@ function revealScreen(){
 function summaryScreen(){
   const sorted=[...view.players].sort((a,b)=>b.score-a.score);const top=sorted.filter(p=>p.score===sorted[0].score);
   const headline=top.length>1?'It’s a tie. Naturally.':`${sorted[0].name} knows too much.`;
-  return `<section class="summary"><p class="overline">Final scores · ${esc(view.packLabel)}</p><h1 id="stage-title" tabindex="-1">${esc(headline)}</h1><p class="lede">${top.length>1?'Equal points. Unlimited opinions.':'A little intuition. A little nerve. Far too much confidence.'}</p><table class="standings"><caption class="fine">Predictions scored. No relationship analysis implied.</caption><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Correct</th><th scope="col">Points</th></tr></thead><tbody>${sorted.map((p,i)=>`<tr><td class="rank">${sorted.findIndex(x=>x.score===p.score)+1}</td><th scope="row">${esc(p.name)}${p.id===view.selfId?' (you)':''}</th><td>${p.hits} / ${p.attempts}</td><td><strong>${p.score}</strong></td></tr>`).join('')}</tbody></table><p class="fine">Everyone started with 100 points. Correct predictions earn your stake; wrong predictions lose it. Negative scores never eliminate anyone.</p><div class="toolbar">${demo?'<button class="primary" id="demo-to-home">Create a real room</button><button class="secondary" id="try-demo">Play the demo again</button>':view.isHost?'<button class="primary" id="rematch">Play again</button>':'<p class="muted">The host can open a rematch.</p>'}</div></section>`;
+  return `<section class="summary"><p class="overline">Final scores · ${esc(view.packLabel)}</p><h1 id="stage-title" tabindex="-1">${esc(headline)} <span class="finale-mark" aria-hidden="true">✦</span></h1><p class="lede">${top.length>1?'Equal points. Unlimited opinions.':'A little intuition. A little nerve. Far too much confidence.'}</p><table class="standings"><caption class="fine">Predictions scored. No relationship analysis implied.</caption><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Correct</th><th scope="col">Points</th></tr></thead><tbody>${sorted.map((p,i)=>`<tr><td class="rank">${sorted.findIndex(x=>x.score===p.score)+1}</td><th scope="row">${esc(p.name)}${p.id===view.selfId?' (you)':''}</th><td>${p.hits} / ${p.attempts}</td><td><strong>${p.score}</strong></td></tr>`).join('')}</tbody></table><p class="fine">Everyone started with 100 points. Correct predictions earn your stake; wrong predictions lose it. Negative scores never eliminate anyone.</p><div class="toolbar">${demo?'<button class="primary" id="demo-to-home">Create a real room</button><button class="secondary" id="try-demo">Play the demo again</button>':view.isHost?'<button class="primary" id="rematch">Play again</button>':'<p class="muted">The host can open a rematch.</p>'}</div></section>`;
 }
-function render(focusHeading=false) {
+function locallyExpired(){return phaseEndsAt!==null && performance.now()>=phaseEndsAt;}
+function cancelTimer(){clearTimeout(timerHandle);timerHandle=0;}
+function updateTimer(){
+  const value=$('timer-value');
+  if(!value || phaseEndsAt===null){cancelTimer();return;}
+  const remaining=Math.max(0,phaseEndsAt-performance.now());
+  if(remaining<=0){
+    value.hidden=true;$('timer-unit').hidden=true;$('timer-note').hidden=false;
+    document.querySelectorAll('input[name=choice],input[name=stake],#lock-choice,#skip-prompt').forEach(control=>control.disabled=true);
+    cancelTimer();return;
+  }
+  value.hidden=false;$('timer-unit').hidden=false;$('timer-note').hidden=true;
+  value.textContent=String(Math.ceil(remaining/1000));
+  timerHandle=setTimeout(updateTimer,Math.min(1000,remaining%1000 || 1000));
+}
+function syncTimer(){cancelTimer();updateTimer();}
+function render(focusHeading=false,allowLockFeedback=false) {
   const activeId=document.activeElement?.id;
   displayHeader();$('main').className=view?.role==='display'?'display-mode':'';
-  if(fatalMessage){$('main').innerHTML=`<section class="empty-state"><p class="overline">Let’s get you back in</p><h1 id="stage-title" tabindex="-1">This room is closed.</h1><p>${esc(fatalMessage)}</p><button id="back-home" class="primary">Create or join a room</button></section>`;$('back-home').onclick=()=>{fatalMessage='';render(true);};}
-  else if(!view)$('main').innerHTML=home();
-  else $('main').innerHTML=view.phase==='lobby'?lobby():['answer','predict'].includes(view.phase)?play():view.phase==='reveal'?revealScreen():summaryScreen();
-  bind();
-  if(focusHeading){const h=$('stage-title');if(h){h.classList.add('phase-enter');requestAnimationFrame(()=>h.focus({preventScroll:true}));}}
+  const markup=fatalMessage?`<section class="empty-state"><p class="overline">Let’s get you back in</p><h1 id="stage-title" tabindex="-1">This room is closed.</h1><p>${esc(fatalMessage)}</p><button id="back-home" class="primary">Create or join a room</button></section>`:!view?home():view.phase==='lobby'?lobby():['answer','predict'].includes(view.phase)?play():view.phase==='reveal'?revealScreen():summaryScreen();
+  const changed=markup!==mainMarkup;
+  if(changed){
+    const hadWaiting=Boolean($('main').querySelector('.waiting'));
+    $('main').innerHTML=markup;mainMarkup=markup;bind();
+    if(allowLockFeedback && !focusHeading && !hadWaiting && $('main').querySelector('.waiting'))animateLock($('main'),lastStage);
+    $('back-home')?.addEventListener('click',()=>{fatalMessage='';mainMarkup='';render(true);});
+  }
+  if(focusHeading){animatePhase($('main'),lastStage);const h=$('stage-title');if(h)requestAnimationFrame(()=>h.focus({preventScroll:true}));}
   else if(activeId)$(activeId)?.focus({preventScroll:true});
+  syncTimer();
 }
-function captureDraft(){draft.name=$('player-name')?.value || draft.name;draft.code=$('room-code')?.value || draft.code;draft.pack=$('pack')?.value || draft.pack;draft.rounds=Number($('rounds')?.value || draft.rounds);}
+function captureDraft(){draft.name=$('player-name')?.value || draft.name;draft.code=$('room-code')?.value || draft.code;draft.pack=$('pack')?.value || draft.pack;draft.rounds=Number($('rounds')?.value || draft.rounds);draft.phaseSeconds=Number($('phase-seconds')?.value ?? draft.phaseSeconds);}
 function bind() {
   for(const tab of ['create','join'])$(`tab-${tab}`)?.addEventListener('click',()=>{captureDraft();formTab=tab;formMessage='';render();});
   $('entry-form')?.addEventListener('submit',async e=>{
     e.preventDefault();captureDraft();formMessage='';const button=$('enter-room');button.disabled=true;button.textContent=formTab==='create'?'Creating room…':'Joining room…';
     try {
       if(PREVIEW_ONLY)throw new Error('This is the standalone preview. Try the solo demo, or run the included server for multiplayer.');
-      if(formTab==='create')session=await api('/api/rooms',{name:draft.name,pack:draft.pack,rounds:draft.rounds});
+      if(formTab==='create')session=await api('/api/rooms',{name:draft.name,pack:draft.pack,rounds:draft.rounds,phaseSeconds:draft.phaseSeconds});
       else {
         const code=draft.code.toUpperCase().replace(/[\s-]/g,'');
         if(!/^[A-Z2-9]{6}$/.test(code))throw new Error('Enter the six-character room code.');
         session=await api(`/api/rooms/${code}/join`,{name:draft.name,requestId:randomId()},undefined,true);
       }
-      saveSession(session);setRoomUrl(session.code,session.role);connect();
+      animateNextSnapshot=true;saveSession(session);setRoomUrl(session.code,session.role);connect();
     } catch(error){formMessage=error.message;render();$('form-error')?.focus();$('form-error')?.scrollIntoView({block:'nearest'});}
   });
   $('try-demo')?.addEventListener('click',beginDemo);
@@ -184,9 +215,9 @@ function bind() {
   $('copy-invite')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareUrl());flash('Invite link copied.');}catch{prompt('Copy this room link:',shareUrl());}});
   $('accept-tone')?.addEventListener('change',e=>act('accept',{accepted:e.target.checked}));
   $('start-game')?.addEventListener('click',()=>act('start'));
-  document.querySelectorAll('input[name=choice]').forEach(el=>el.addEventListener('change',()=>{selection=Number(el.value);render();}));
-  document.querySelectorAll('input[name=stake]').forEach(el=>el.addEventListener('change',()=>{stake=Number(el.value);render();}));
-  $('lock-choice')?.addEventListener('click',()=>{if(selection===null){flash('Choose one of the four options first.');$('choice-0')?.focus();return;}act(view.phase==='answer'?'answer':'predict',{option:selection,stake});});
+  document.querySelectorAll('input[name=choice]').forEach(el=>el.addEventListener('change',()=>{selection=Number(el.value);}));
+  document.querySelectorAll('input[name=stake]').forEach(el=>el.addEventListener('change',()=>{stake=Number(el.value);const help=$('stake-help');if(help)help.textContent=`Right: +${stake}. Wrong: −${stake}. No real money.`;}));
+  $('lock-choice')?.addEventListener('click',()=>{if(locallyExpired()){updateTimer();return;}if(selection===null){flash('Choose one of the four options first.');$('choice-0')?.focus();return;}act(view.phase==='answer'?'answer':'predict',{option:selection,stake});});
   $('skip-prompt')?.addEventListener('click',()=>act('skip'));
   $('continue-round')?.addEventListener('click',()=>act('continue'));
   $('rematch')?.addEventListener('click',()=>act('rematch'));

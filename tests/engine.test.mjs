@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRoom,joinPlayer,joinDisplay,credentials,authenticate,applyAction,snapshot,STAKES} from '../shared/engine.mjs';
+import {createRoom,joinPlayer,joinDisplay,credentials,authenticate,applyAction,snapshot,STAKES,expirePhase} from '../shared/engine.mjs';
 import {QUESTIONS,poolFor} from '../shared/prompts.mjs';
 function fixture(count=2,settings={}) {
   const room=createRoom('ABC234',{name:'Flint',...settings});
@@ -17,8 +17,40 @@ test('content has 60 unique, well-formed questions; tone pools are bounded',()=>
   assert.equal(poolFor('mild').length,20);assert.equal(poolFor('after-hours').length,40);assert.equal(poolFor('couples').length,60);
 });
 test('creation and names are validated',()=>{
-  for(const opts of [{name:''},{name:'A',pack:'__proto__'},{name:'A',rounds:1},{name:'A'.repeat(19)}])assert.throws(()=>createRoom('ABC234',opts));
+  for(const opts of [{name:''},{name:'A',pack:'__proto__'},{name:'A',rounds:1},{name:'A'.repeat(19)},{name:'A',phaseSeconds:15}])assert.throws(()=>createRoom('ABC234',opts));
   const f=fixture();assert.throws(()=>joinPlayer(f.room,' flint '));
+});
+test('optional phase deadlines refresh only when answer and prediction phases begin',()=>{
+  const original=Date.now;let now=1_000_000;Date.now=()=>now;
+  try {
+    const f=fixture(2,{phaseSeconds:30});f.start();
+    assert.equal(f.room.phaseStartedAt,now);assert.equal(f.room.phaseDeadline,now+30_000);
+    assert.equal(snapshot(f.room,f.ids[0]).phaseDeadline,now+30_000);
+    now+=5_000;f.run(0,'answer',{option:0});
+    const answerDeadline=f.room.phaseDeadline;assert.equal(answerDeadline,1_030_000);
+    now+=1_000;f.run(1,'answer',{option:1});
+    assert.equal(f.room.phase,'predict');assert.equal(f.room.phaseStartedAt,now);assert.equal(f.room.phaseDeadline,now+30_000);
+    now+=1_000;f.run(0,'predict',{option:1,stake:10});
+    assert.equal(f.room.phaseDeadline,1_036_000);
+    f.run(1,'predict',{option:1,stake:10});assert.equal(f.room.phaseDeadline,null);
+  } finally { Date.now=original; }
+});
+test('untimed rooms stay untimed and restored schema-one rooms default to no deadline',()=>{
+  const f=fixture();f.start();
+  assert.equal(f.room.phaseSeconds,0);assert.ok(f.room.phaseStartedAt);assert.equal(f.room.phaseDeadline,null);
+  const old=structuredClone(f.room);delete old.phaseSeconds;delete old.phaseStartedAt;delete old.phaseDeadline;
+  const view=snapshot(old,f.ids[0]);assert.equal(view.phaseSeconds,0);assert.equal(view.phaseStartedAt,null);assert.equal(view.phaseDeadline,null);
+});
+test('deadline expiry at the boundary voids private answers once without scoring',()=>{
+  const f=fixture(2,{phaseSeconds:30});f.start();f.run(0,'answer',{option:3});
+  const deadline=f.room.phaseDeadline;
+  assert.equal(expirePhase(f.room,deadline-1),false);
+  assert.equal(expirePhase(f.room,deadline),true);
+  assert.equal(f.room.phase,'reveal');assert.equal(f.room.notice,'Time is up. No points gained or lost.');
+  assert.equal(f.room.round.skipped,true);assert.equal(f.room.round.results,null);
+  assert.deepEqual(f.room.players.map(p=>[p.score,p.hits,p.attempts]),[[100,0,0],[100,0,0]]);
+  const view=snapshot(f.room,f.ids[1]);assert.equal(view.answers,null);assert.equal(view.results,null);assert.equal(view.skipped,true);
+  assert.equal(expirePhase(f.room,deadline+10_000),false);
 });
 test('capacity is eight and late joining is rejected',()=>{const f=fixture(8);assert.throws(()=>joinPlayer(f.room,'Nine'));f.start();assert.throws(()=>joinPlayer(f.room,'Late'));});
 test('all players must consent; non-host cannot start',()=>{const f=fixture();assert.throws(()=>f.run(0,'start'));f.run(0,'accept',{accepted:true});assert.throws(()=>f.run(0,'start'));assert.throws(()=>f.run(1,'start'));f.run(1,'accept',{accepted:true});f.run(0,'start');assert.equal(f.room.phase,'answer');});
@@ -57,6 +89,16 @@ test('replayed action IDs cannot double-score a round',()=>{
   const action={id:crypto.randomUUID(),type:'predict',roundId:f.room.round.id,option:0,stake:50};
   applyAction(f.room,f.ids[1],action);const scores=f.room.players.map(p=>p.score);
   assert.equal(applyAction(f.room,f.ids[1],action),false);assert.deepEqual(f.room.players.map(p=>p.score),scores);
+});
+test('an accepted action can be retried after its phase expires without scoring twice',()=>{
+  const f=fixture(2,{phaseSeconds:30});f.start();
+  const action={id:crypto.randomUUID(),type:'answer',roundId:f.room.round.id,option:2};
+  assert.equal(applyAction(f.room,f.ids[0],action),true);
+  const deadline=f.room.phaseDeadline;assert.equal(expirePhase(f.room,deadline),true);
+  const revision=f.room.revision;
+  assert.equal(applyAction(f.room,f.ids[0],action),false);
+  assert.equal(f.room.revision,revision);assert.equal(f.room.phase,'reveal');
+  assert.deepEqual(f.room.players.map(p=>p.score),[100,100]);
 });
 test('skip voids the round without revealing answers or who skipped',()=>{
   const f=fixture();f.start();f.run(0,'answer',{option:3});f.run(1,'skip');

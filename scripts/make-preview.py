@@ -11,6 +11,7 @@ for path in [
     "shared/prompts.mjs",
     "shared/engine.mjs",
     "public/demo.js",
+    "public/motion.js",
     "public/app.js",
 ]:
     text = (ROOT / path).read_text()
