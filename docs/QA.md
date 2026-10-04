@@ -31,6 +31,14 @@ is available locally at `artifacts/bad-influence-motion.webm`, with its idle
 lead-in removed in `artifacts/bad-influence-motion.mp4`. It demonstrates the
 motion flow; network multiplayer is covered by the independent browser runs.
 
+Cloudflare version `70e1f5c6-5dbd-4432-be8f-38c24cd47886` is now deployed from
+application commit `90e0177f0c8731834fd635d79e98908d192e2ecd`. Both complete-game
+browser suites passed again on the live HTTPS URL: untimed scores 210/-10 and
+timed scores 70/110 after one private no-penalty timeout. See the
+[deployed full game report](qa-motion-game-deployed/browser-game.md) and
+[deployed motion/timer report](qa-motion-deployed/browser-motion.md). The new
+animation module returns HTTPS 200 with the same self-only security policy.
+
 ## Verified locally
 
 - The inherited 29 Node tests passed again: game rules, HTTP privacy,
@@ -57,7 +65,7 @@ The same browser suite passed on the inherited Node transport; that reference
 run is in [Node browser report](qa-current/browser-game.md). Screenshots in
 these target-specific directories show real rooms, rather than the solo demo.
 
-## Deployed HTTPS verification
+## Initial deployed HTTPS verification
 
 [Bad Influence](https://bad-influence.spencer-8ec.workers.dev) is deployed to
 Cloudflare, version `0002339e-4a77-445a-88f9-ada4a4224ec9`, from application
@@ -68,7 +76,7 @@ privacy and 320px reflow. See [deployed report](qa-deployed/browser-game.md).
 The shell returns HTTPS 200 with security headers, and the service worker has
 `Cache-Control: no-cache`. No API state or credentials enter app-shell caches.
 
-The final local suites passed 39 application tests and 26 template tests;
+The initial delivery suites passed 39 application tests and 27 template tests;
 security checks and real SQLite restart verification passed. GitHub CI initially
 identified a missing mise npm dependency sidecar; the lock sidecars are tracked
 so a clean runner can reproduce the pinned toolchain.

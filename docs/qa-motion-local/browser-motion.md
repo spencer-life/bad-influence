@@ -72,6 +72,6 @@ No room credentials, session tokens, or private local-storage values are recorde
 
 ## Limits
 
-- The timed game uses two local headless browser contexts; it does not measure real network latency between separate computers.
+- The timed game uses two independent headless sessions on one runner; it does not measure latency between separate physical computers.
 - A single expired answer phase checks the no-penalty timeout path; late-action race behavior remains covered by Worker integration tests.
 - Reduced-motion preference is enabled in player B and checked in the live browser context.
