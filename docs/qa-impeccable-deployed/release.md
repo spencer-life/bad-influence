@@ -1,9 +1,9 @@
 # Impeccable refinement release
 
-Target: <https://bad-influence.spencer-8ec.workers.dev>  
-Application commit: `d7551854f25144a67f4b96cc9684a60e926da6b6`  
-Cloudflare version: `33e49aec-94d7-4435-b441-7999972b1ea7`  
-Tracking: [issue #19](https://github.com/spencer-life/bad-influence/issues/19)
+- Target: <https://bad-influence.spencer-8ec.workers.dev>
+- Application commit: `d7551854f25144a67f4b96cc9684a60e926da6b6`
+- Cloudflare version: `33e49aec-94d7-4435-b441-7999972b1ea7`
+- Tracking: [issue #19](https://github.com/spencer-life/bad-influence/issues/19)
 
 The four changed public assets and the unchanged pinned GSAP vendor asset
 returned HTTPS 200 and matched the verified build byte for byte. The existing
