@@ -3,6 +3,38 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Game audio levels
+
+Issue #23 follows an Edge playtest that heard faint lock feedback and no music
+despite enabled controls. The [pre-fix signal test](qa-audio-baseline/browser-audio.md)
+reproduced a very weak answer-music output: contiguous rendered RMS 0.001286.
+The revised native mix raises the music output, holds notes before release,
+repeats its upper melody and strengthens the lock attack and body.
+
+The [local signal checks](qa-audio-local/browser-audio.md) measure actual browser
+oscillator/gain output: answer/prediction RMS about 0.0249 and exposure 0.0168.
+Separate running-demo analyser checks exercise the app's unlock, answering,
+prediction and lock paths. Tests isolate preferences between scenarios and
+render music before a real offline suspension boundary to verify pause silence.
+The [complete local game](qa-audio-local/browser-game.md) passes 173 assertions
+with independent player profiles and scores of 225/−25. All 73 application tests,
+27 repository tests, CI, security and real SQLite restart/alarm checks passed;
+final CI also passed after the exposure-level adjustment.
+
+The [deployed signal suite](qa-audio-deployed/browser-audio.md) passes all 21
+checks on Cloudflare version `ab332249-f413-43e9-b44d-16de69287778`, including
+the app's running answer/prediction music, isolated cues, mute and pause behavior.
+[Release identity and hashes](qa-audio-deployed/release.md) match both changed
+public assets to application commit `95132c83cdf8b908cd1a6bebab8857369ed90e2e`.
+The [complete live game](qa-audio-deployed/browser-game.md) repeats all 173
+assertions on that release, including ten automatic verdicts, pause/reload,
+private projections, per-device sound controls and matching 225/−25 scores.
+
+These measurements establish signal output and headroom, rather than physical
+speaker volume or perceived musical quality. Final physical Edge listening
+remains a user playtest; older oscillator-creation checks alone did not establish
+audible music.
+
 ## Impeccable mobile clarity and motion
 
 Application source `d7551854f25144a67f4b96cc9684a60e926da6b6` implements the

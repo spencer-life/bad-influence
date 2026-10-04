@@ -63,6 +63,28 @@ The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
 
+## Delivered audio mix correction
+
+Issue #23 addresses an Edge playtest reporting inaudible music and faint lock
+feedback despite enabled controls. Native Web Audio retains the original motif
+with stronger shared music levels, held note bodies and a more frequent upper
+line. Lock feedback has a bright attack and longer descending body. Separate
+preferences, gesture unlock, hidden-tab silence and pause behavior are retained.
+No rules, deck, visual design, backend, bindings or dependencies changed.
+
+Application commit `95132c83cdf8b908cd1a6bebab8857369ed90e2e` is deployed as
+Cloudflare version `ab332249-f413-43e9-b44d-16de69287778`. The version-eleven
+service-worker cache keeps old game tabs coherent; refresh once, close game
+tabs, then reopen to pick up the mix. Do not clear seat-recovery storage.
+Both changed assets match the verified build. All 73 application tests,
+27 repository tests, CI, security and real SQLite restart/alarm checks pass.
+Complete local and live two-player games each pass 173 assertions; actual
+rendered and running-browser audio signals pass 21 checks on both targets.
+The pre-fix deployed module fails the new output floor as an expected control.
+See [QA](docs/QA.md) and `docs/qa-audio-local/`, `docs/qa-audio-deployed/` and
+`docs/qa-audio-baseline/`. Physical Edge listening remains a user playtest;
+oscillator-creation checks alone did not establish useful output levels.
+
 ## Delivered Impeccable refinements
 
 Issue #19 follows the independent Impeccable audit/critique with mobile phase

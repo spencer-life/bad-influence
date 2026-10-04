@@ -26,11 +26,17 @@ Question changes retain their quick horizontal slide; the finale settles in
 with staggered standings. These finite sequences never extend server deadlines.
 Pause/resume keeps the room's beat and remaining
 duration without replaying an entrance. Native Web Audio in `public/audio.js`
-provides original answer/prediction music, exposure tension, lock clicks,
+provides original answer/prediction music, exposure tension, lock feedback,
 correct/wrong cues and a finale. Separate saved music/effect controls and an
 explicit Enable sound button support gesture unlock after refresh. Hidden tabs
 go silent, delayed scheduling drops missed notes, and unavailable audio leaves
 gameplay intact. No second animation runtime or audio package was added.
+
+The audio mix holds each note before its release, repeats an upper melody line,
+and uses shared bus levels consistently across phase and preference changes.
+Lock feedback combines a bright attack with a longer descending body. Check
+actual rendered and running browser signals with `tests/browser-audio.mjs` when
+changing the mix; oscillator creation alone does not establish useful output.
 
 ## Dependency and offline delivery
 
@@ -48,7 +54,7 @@ After changing the pinned version, run `aube install`, then `aube run vendor:gsa
 The build checks that the committed browser asset matches the installed pinned
 package before copying the shell. The app check/test/build tasks depend on one
 `app:install` task with a frozen lockfile, so the existing template's CI entrypoint
-also works on a clean checkout. The version-ten service-worker shell caches GSAP, audio and the reaction module,
+also works on a clean checkout. The version-eleven service-worker shell caches GSAP, audio and the reaction module,
 and `scripts/make-preview.py` embeds it into the offline standalone HTML.
 
 ## Skills actually applied
