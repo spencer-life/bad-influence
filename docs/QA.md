@@ -3,6 +3,38 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Impeccable mobile clarity and motion
+
+Application source `d7551854f25144a67f4b96cc9684a60e926da6b6` implements the
+review's mobile tracker, entry, sound semantics/readiness and pre-lock guidance
+fixes. Exposure, published verdicts and final standings now use distinct finite
+GSAP entrances; question slides and game rules are retained. See the
+[design follow-through](qa-impeccable-local/design-review.md).
+
+All 71 application tests, 27 repository tests, CI and security checks passed.
+Actual local SQLite restart/alarm checks passed. The complete
+[local batch game](qa-impeccable-local/browser-game.md) passed 173 assertions
+with independent player profiles and a read-only display, five answers and five
+predictions each, ten automatic verdicts and matching 225/−25 final scores.
+The [classic motion game](qa-impeccable-motion-local/browser-motion.md) passed
+83 assertions, preserving timed expiry, keyboard behavior, refresh, clock skew,
+missing-GSAP fallback and live reduced-motion cancellation.
+
+New checks cover visible sound grouping/Ready instructions, live confidence-risk
+copy, 320/390/768px phase labels, scroll-reachable mobile entry, ordered verdict
+starts, cleared exposure clip/transform styles, pause/resume without replay and
+mobile final-history keyboard expansion. During exposure and results, 5,115
+animation-frame samples found no transform on the main surface or sticky
+playback toolbar. The [live batch game](qa-impeccable-deployed/browser-game.md) and
+[live classic motion game](qa-impeccable-motion-deployed/browser-motion.md)
+repeat gameplay on Cloudflare version `33e49aec-94d7-4435-b441-7999972b1ea7`.
+[Release hashes](qa-impeccable-deployed/release.md) match the served assets to the
+verified build. The revised live exposure cleanup check retains original animated
+nodes before Pause replaces the panel; the earlier local post-pause style
+snapshot alone does not prove completion cleanup. These headless checks do not
+measure human-perceived audio,
+physical screen readers or latency between separate physical computers.
+
 ## Compact mobile reveals and sound setup
 
 Application commit `60140c1951341cb9d97337bc2d0fe52b7eb5cec1` preserves the

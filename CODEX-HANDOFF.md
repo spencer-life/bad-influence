@@ -63,6 +63,30 @@ The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
 
+## Delivered Impeccable refinements
+
+Issue #19 follows the independent Impeccable audit/critique with mobile phase
+tracker reflow, compact entry, visible optional sound guidance and semantic
+sound grouping. Lobby stakes and final-lock consequences are explained before
+play/submission. Exposure, each verdict and final scores have distinct finite
+GSAP timelines; sticky reveal controls stay stationary. Backend rules, deck,
+artwork, dependencies and deployment settings are preserved.
+
+Application commit `d7551854f25144a67f4b96cc9684a60e926da6b6` is released as
+Cloudflare version `33e49aec-94d7-4435-b441-7999972b1ea7` at
+<https://bad-influence.spencer-8ec.workers.dev>. The version-ten shell preserves
+coherent waiting upgrades and private API exclusions. Public assets match the
+verified build byte for byte. Later commits record tests and evidence only.
+
+All 71 application tests, 27 repository tests, CI/security and actual SQLite
+restart/alarm checks passed. Complete two-player batch and classic motion games
+passed locally and on live HTTPS. Reports are in `docs/qa-impeccable-local/`,
+`docs/qa-impeccable-motion-local/`, `docs/qa-impeccable-deployed/` and
+`docs/qa-impeccable-motion-deployed/`. The live batch test waits for acknowledged
+card counters, and its revised cleanup check inspects original animated nodes.
+See `docs/QA.md` for evidence boundaries. Human audio quality, physical devices
+and screen-reader behavior remain open.
+
 ## Delivered compact reveal controls
 
 The side-chat application commit `60140c1951341cb9d97337bc2d0fe52b7eb5cec1`
