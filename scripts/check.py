@@ -177,7 +177,7 @@ def check(root: Path) -> list[str]:
                 ".issues/**",
                 ".env",
                 ".env.*",
-                "!.env.example",
+                ":(exclude).env.example",
             ],
             cwd=root,
             check=True,

@@ -23,4 +23,5 @@ coverage/
 # Local Durable Object state and generated browser reports
 .wrangler/
 artifacts/
-.mise/
+.mise/*
+!.mise/locks/

@@ -11,6 +11,8 @@ backend restores the same room, seats, locked choices and scores.
 
 ## Play
 
+Open [Bad Influence](https://bad-influence.spencer-8ec.workers.dev).
+
 Create a room, send its invite link or six-character code to your partner,
 and both accept the chosen tone. The creator also plays and starts the game.
 Choose Mild, After hours, or Couples and four, eight, or twelve rounds. Each
@@ -36,7 +38,9 @@ mise run dev
 Open <http://127.0.0.1:8787>. The local Durable Object database lives in ignored
 `.wrangler/` state. Use two independent browser profiles for two players; an
 ordinary second tab deliberately restores the existing seat for that room.
-Local development does not write production rooms.
+Local development does not write production rooms. Stop the preview before a
+clean asset rebuild or CI run, and restart it afterward; the local Wrangler
+asset watcher can retain stale paths when `dist/` is replaced.
 
 `node server.mjs` still runs the inherited dependency-free, in-memory reference
 server. It is useful for engine/API development; its rooms disappear on restart.

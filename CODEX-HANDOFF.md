@@ -29,3 +29,15 @@ Do not treat prior screenshots or old test summaries as present validation.
 The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
+
+## Delivered playtest
+
+HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. Cloudflare version
+`0002339e-4a77-445a-88f9-ada4a4224ec9` deployed from application commit
+`3bdb34972fefe1da813e4d7d3bc3d08ffbf6cbd6`. Two independent browsers completed
+all four rounds on that actual URL, refreshed both seats, and agreed on final
+scores. Evidence is in `docs/qa-deployed/`. Physical devices remain untested.
+
+Mise npm tool locks require the tracked `.mise/locks/` dependency sidecars as
+well as `mise.lock`; these are reproducibility inputs, not caches. GitHub CI
+initially caught the missing sidecars, which were then included.
