@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: content has 60 unique, well-formed questions; tone pools are bounded
+ok 1 - content has 60 unique, well-formed questions; tone pools are bounded
+  ---
+  duration_ms: 1.159472
+  type: 'test'
+  ...
+# Subtest: creation and names are validated
+ok 2 - creation and names are validated
+  ---
+  duration_ms: 3.348213
+  type: 'test'
+  ...
+# Subtest: capacity is eight and late joining is rejected
+ok 3 - capacity is eight and late joining is rejected
+  ---
+  duration_ms: 4.812122
+  type: 'test'
+  ...
+# Subtest: all players must consent; non-host cannot start
+ok 4 - all players must consent; non-host cannot start
+  ---
+  duration_ms: 0.437356
+  type: 'test'
+  ...
+# Subtest: a one-person room cannot start
+ok 5 - a one-person room cannot start
+  ---
+  duration_ms: 0.173734
+  type: 'test'
+  ...
+# Subtest: two players answer privately, lock, predict, score, and advance
+ok 6 - two players answer privately, lock, predict, score, and advance
+  ---
+  duration_ms: 1.54126
+  type: 'test'
+  ...
+# Subtest: privacy projections never send credentials or other private choices
+ok 7 - privacy projections never send credentials or other private choices
+  ---
+  duration_ms: 1.240016
+  type: 'test'
+  ...
+# Subtest: future/late actions and invalid choices or stakes are rejected
+ok 8 - future/late actions and invalid choices or stakes are rejected
+  ---
+  duration_ms: 0.560776
+  type: 'test'
+  ...
+# Subtest: replayed action IDs cannot double-score a round
+ok 9 - replayed action IDs cannot double-score a round
+  ---
+  duration_ms: 0.734391
+  type: 'test'
+  ...
+# Subtest: skip voids the round without revealing answers or who skipped
+ok 10 - skip voids the round without revealing answers or who skipped
+  ---
+  duration_ms: 0.616354
+  type: 'test'
+  ...
+# Subtest: party targets rotate fairly; no one predicts themselves
+ok 11 - party targets rotate fairly; no one predicts themselves
+  ---
+  duration_ms: 2.095438
+  type: 'test'
+  ...
+# Subtest: match completes at the selected length, with no repeated prompts
+ok 12 - match completes at the selected length, with no repeated prompts
+  ---
+  duration_ms: 0.451912
+  type: 'test'
+  ...
+# Subtest: negative scores are permitted without elimination
+ok 13 - negative scores are permitted without elimination
+  ---
+  duration_ms: 0.351832
+  type: 'test'
+  ...
+# Subtest: removing a disconnected player voids an incomplete round; an online player cannot be kicked
+ok 14 - removing a disconnected player voids an incomplete round; an online player cannot be kicked
+  ---
+  duration_ms: 0.435723
+  type: 'test'
+  ...
+# Subtest: leaving a two-player match returns the remaining player to the lobby
+ok 15 - leaving a two-player match returns the remaining player to the lobby
+  ---
+  duration_ms: 0.225649
+  type: 'test'
+  ...
+# Subtest: forged session tokens cannot read a room
+ok 16 - forged session tokens cannot read a room
+  ---
+  duration_ms: 0.096735
+  type: 'test'
+  ...
+# Subtest: HTTP multiplayer room supports independent sessions and a full round
+ok 17 - HTTP multiplayer room supports independent sessions and a full round
+  ---
+  duration_ms: 223.218078
+  type: 'test'
+  ...
+# Subtest: API rejects missing tokens, cross-origin mutations, oversized input, and forged scores
+ok 18 - API rejects missing tokens, cross-origin mutations, oversized input, and forged scores
+  ---
+  duration_ms: 18.477109
+  type: 'test'
+  ...
+# Subtest: display credentials are read-only, including over the event stream
+ok 19 - display credentials are read-only, including over the event stream
+  ---
+  duration_ms: 11.601307
+  type: 'test'
+  ...
+# Subtest: static app and PWA are served with no room data in the cache
+ok 20 - static app and PWA are served with no room data in the cache
+  ---
+  duration_ms: 19.303877
+  type: 'test'
+  ...
+# Subtest: JSON primitives and arrays are rejected as client errors
+ok 21 - JSON primitives and arrays are rejected as client errors
+  ---
+  duration_ms: 9.784077
+  type: 'test'
+  ...
+# Subtest: credentials cannot cross between independent rooms
+ok 22 - credentials cannot cross between independent rooms
+  ---
+  duration_ms: 9.272699
+  type: 'test'
+  ...
+# Subtest: concurrent final predictions score exactly once and duplicate retries are harmless
+ok 23 - concurrent final predictions score exactly once and duplicate retries are harmless
+  ---
+  duration_ms: 29.424902
+  type: 'test'
+  ...
+# Subtest: a disconnected host transfers controls after the grace period, not before
+ok 24 - a disconnected host transfers controls after the grace period, not before
+  ---
+  duration_ms: 117.178633
+  type: 'test'
+  ...
+# Subtest: host reconnect within grace keeps control and does not create a duplicate seat
+ok 25 - host reconnect within grace keeps control and does not create a duplicate seat
+  ---
+  duration_ms: 312.039827
+  type: 'test'
+  ...
+# Subtest: returning player gets host controls even when every browser was disconnected
+ok 26 - returning player gets host controls even when every browser was disconnected
+  ---
+  duration_ms: 112.109939
+  type: 'test'
+  ...
+# Subtest: service worker does not intercept API, external, or mutation requests
+ok 27 - service worker does not intercept API, external, or mutation requests
+  ---
+  duration_ms: 28.926793
+  type: 'test'
+  ...
+# Subtest: cached navigation uses a generic shell key, not an invite or credential
+ok 28 - cached navigation uses a generic shell key, not an invite or credential
+  ---
+  duration_ms: 2.516228
+  type: 'test'
+  ...
+# Subtest: active worker serves its coherent cached release instead of mixing new network scripts
+ok 29 - active worker serves its coherent cached release instead of mixing new network scripts
+  ---
+  duration_ms: 0.954154
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 972.26908

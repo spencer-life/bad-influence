@@ -1,55 +1,88 @@
-# bad-influence
+# Bad Influence
 
-A lean foundation for projects built with ChatGPT or Codex: repository
-instructions, mise tasks, issue tracking, CI, and explicit setup across
-development environments.
-Choose the application stack when the project needs it.
+A prediction party game for two to eight adults. Each player uses their own
+computer or phone: answer privately, predict someone else's choice, stake game
+points, and reveal together. A shared TV is optional.
 
-## Start a project
+The browser uses plain JavaScript, HTML and CSS. The production backend uses
+Cloudflare Workers with one SQLite-backed Durable Object per room. Accepted
+actions are persisted before acknowledgement; refreshing or restarting the
+backend restores the same room, seats, locked choices and scores.
 
-For agent-led hosted setup, follow the [new project recipe](docs/new-project.md).
-It guides the agent through creating the repository, initializing it, and
-verifying the result. For human-led setup, use GitHub's **Use this template**
-button to create a repository, then clone it.
+## Play
 
-1. Review `mise.toml`, install [mise](https://mise.jdx.dev/getting-started.html),
-   and trust this checkout with `mise trust`.
-2. Run `mise run setup` on first use. Run it again after changing pinned tools
-   or dependency setup.
-3. Preview initialization, substituting the new name and actual visibility:
-   `mise run project:init -- --name my-project --visibility private`.
-4. Apply the reviewed changes by adding `--apply`, then commit them.
-5. Follow [repository setup](docs/repository-setup.md) for GitHub settings,
-   Renovate access, a real validation PR, and required checks.
+Create a room, send its invite link or six-character code to your partner,
+and both accept the chosen tone. The creator also plays and starts the game.
+Choose Mild, After hours, or Couples and four, eight, or twelve rounds. Each
+round has a private answer, a prediction with 10/25/50 points, and a reveal.
+Anyone can skip a prompt without penalty. There are no accounts or real wagers.
 
-Public projects must select `--visibility public`; private projects outside
-`spencer-life` also need portable CI unless they can access the shared workflows.
-Initialization checks the new Git remote and refuses to modify this template.
-GitHub copies files; it does **not** copy repository settings, bot access, secrets,
-or a Codex environment.
+Rooms expire after two hours without a game change, or twelve hours from
+creation. Anyone with the code can join the lobby or open the read-only display.
+Keep the invite among your group. Session credentials stay in the player's
+browser and never appear in invite URLs or API caches.
 
-For a project kept entirely on your machine, copy the tracked template files into
-a fresh Git repository and initialize with `--visibility local`. This removes
-active GitHub CI and Renovate config and keeps work items in versioned Markdown.
-Follow [local project setup](docs/local-projects.md); no GitHub remote is needed.
+## Develop
 
-## Commands
+Use the pinned mise toolchain (Node 24.21.0, Aube 2.6.0, Wrangler 4.143.0).
+Review `mise.toml`, then:
 
-| Command | Purpose |
-| --- | --- |
-| `mise run setup` | Install repository tools and validate configuration |
-| `mise run format` | Format Python and TOML files |
-| `mise run format:check` | Check formatting without modifying files |
-| `mise run lint` | Check Python, Markdown, and repository configuration |
-| `mise run test` | Test safe project initialization |
-| `mise run ci` | Run the repository's complete core checks |
-| `mise run security` | Scan Git history and audit workflows |
+```sh
+mise trust
+mise run setup
+mise run dev
+```
 
-The initial CI checks template infrastructure. Add real application checks to
-`mise run ci` as the project grows. Build and typecheck tasks belong to stacks
-that use them; this base does not invent empty tasks.
+Open <http://127.0.0.1:8787>. The local Durable Object database lives in ignored
+`.wrangler/` state. Use two independent browser profiles for two players; an
+ordinary second tab deliberately restores the existing seat for that room.
+Local development does not write production rooms.
 
-See [environment setup](docs/environments.md), [issue workflow](docs/issues.md),
-[Git and maintenance workflow](docs/git-workflow.md), [stack choices](docs/stacks.md),
-and [Proton Pass secrets](docs/secrets.md). See
-[template maintenance](docs/template-maintenance.md) when updating the foundation.
+`node server.mjs` still runs the inherited dependency-free, in-memory reference
+server. It is useful for engine/API development; its rooms disappear on restart.
+Deploy the Worker, rather than uploading the static assets alone.
+
+## Verify
+
+```sh
+mise run ci
+mise run security
+mise run app:runtime
+# With the durable dev server running, and agent-browser installed:
+BASE_URL=http://127.0.0.1:8787 QA_OUT=docs/qa-worker mise run app:browser
+```
+
+CI checks the template infrastructure, JavaScript syntax, game rules, HTTP
+privacy, concurrent actions, persistence failure handling and asset build.
+The runtime test completes a match through two abrupt workerd process restarts
+using actual local SQLite storage. The browser test uses two independent
+agent-browser sessions to play all four rounds and compare exact final scores,
+plus refresh, keyboard, mobile reflow and read-only display checks.
+
+See [QA evidence](docs/QA.md) for tested environments and remaining limits.
+Physical phone installation, smart-TV compatibility and human playtesting
+remain separate checks. The manifest and service worker cache only the app
+shell; multiplayer requires a network connection.
+
+## Deploy
+
+```sh
+mise run app:build
+wrangler deploy --dry-run
+# After durable runtime and independent-browser gameplay have passed:
+mise run deploy
+```
+
+The deployment serves the shell and API from one HTTPS origin. `wrangler.jsonc`
+defines the SQLite Durable Object migration, rate limits and asset routing.
+The account must have Worker/Durable Object permissions. No paid plan needs to
+be enabled for a small playtest; existing account pricing and limits still apply.
+SSE keeps an active room awake, so close game tabs when finished. Reconnects
+always receive a fresh authoritative snapshot.
+
+The project follows [project-template](https://github.com/spencer-life/project-template)
+and its [Git workflow](docs/git-workflow.md). Work is tracked in
+[issue #2](https://github.com/spencer-life/bad-influence/issues/2).
+
+Useful context: [handoff](CODEX-HANDOFF.md), [design direction](DESIGN.md),
+[build plan](BUILD-PLAN.md), and [product brief](PRODUCT.md).

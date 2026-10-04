@@ -2,13 +2,21 @@ min_version = "2026.9.17"
 
 [tools]
 python = "3.12.15"
+node = "24.21.0"
+aube = "2.6.0"
+"npm:wrangler" = "4.143.0"
 "aqua:astral-sh/ruff" = "0.16.10"
 "aqua:tamasfe/taplo" = "0.10.0"
 "aqua:rvben/rumdl" = "0.2.78"
 
 [tasks.setup]
 description = "Install repository tools and validate task configuration"
-run = ["mise install", "mise tasks validate", "python scripts/check.py"]
+run = [
+  "mise install",
+  "mise tasks validate",
+  "python scripts/check.py",
+  "aube install --frozen-lockfile",
+]
 
 [tasks."project:init"]
 description = "Preview local project initialization; pass --apply to write files"
@@ -40,7 +48,7 @@ run = "python -m unittest discover -s tests -v"
 
 [tasks.ci]
 description = "Run meaningful checks for repository infrastructure"
-depends = ["format:check", "lint", "test"]
+depends = ["format:check", "lint", "test", "app:check", "app:test", "app:build"]
 
 [tasks.security]
 description = "Audit workflow definitions and scan Git history for secrets"
@@ -74,3 +82,31 @@ run = "gh-issue-sync status"
 description = "Preview pending issue publication without publishing"
 extends = "issues"
 run = "gh-issue-sync push --dry-run"
+
+[tasks."app:check"]
+description = "Check application JavaScript syntax"
+run = "aube run --no-install check"
+
+[tasks."app:test"]
+description = "Test rules, HTTP multiplayer, durability, and cache boundaries"
+run = "aube run --no-install test"
+
+[tasks."app:build"]
+description = "Build the static app shell for the Worker"
+run = "aube run --no-install build"
+
+[tasks.dev]
+description = "Start the durable backend locally on loopback"
+run = "aube run --no-install dev"
+
+[tasks.deploy]
+description = "Deploy the durable game to Cloudflare after verification"
+run = "aube run --no-install deploy"
+
+[tasks."app:runtime"]
+description = "Verify real SQLite rooms across abrupt local runtime restarts"
+run = "aube run --no-install test:runtime"
+
+[tasks."app:browser"]
+description = "Complete a game with two independent agent-browser sessions"
+run = "aube run --no-install test:browser"

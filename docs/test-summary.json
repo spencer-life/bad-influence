@@ -1,0 +1,10 @@
+{
+  "node_checks": 29,
+  "node_failures": 0,
+  "standalone_browser_checks": 10,
+  "browser_javascript_errors": [],
+  "network_browser_suite": "BLOCKED: Chromium ERR_BLOCKED_BY_ADMINISTRATOR for localhost navigation; not passed",
+  "deployment": "Not deployed",
+  "persistence": "Single-process memory only",
+  "device_installation": "Not verified"
+}

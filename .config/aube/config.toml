@@ -1,0 +1,2 @@
+defaultLockfileFormat = "pnpm"
+runtimeInstaller = "mise"
