@@ -44,6 +44,20 @@ export function animatePhase(root, phaseKey) {
   cancelAnimations();
   if (!motionAllowed() || typeof Element.prototype.animate !== 'function') return;
 
+  playMotion(root, [
+    { transform: 'translateX(100%)' },
+    { transform: 'translateX(0)' }
+  ], { duration: 290, easing: enterEase });
+
+  const mascot = root.querySelector('.phase-devil, .lobby-devil, .result-devil, .final-devil, .hero-devil');
+  if (mascot) playMotion(mascot, [
+    { transform: 'translateY(2px) rotate(0deg)', offset: 0 },
+    { transform: 'translateY(-13px) rotate(-4deg)', offset: 0.25 },
+    { transform: 'translateY(1px) rotate(2deg)', offset: 0.5 },
+    { transform: 'translateY(-7px) rotate(-2deg)', offset: 0.75 },
+    { transform: 'translateY(0) rotate(0deg)', offset: 1 }
+  ], { duration: 410, easing: enterEase });
+
   const finalScreen = root.querySelector('.summary');
   const question = root.querySelector('.question-side');
   const target = finalScreen?.querySelector('#stage-title') || (question ? null : root.querySelector('#stage-title'));
@@ -96,4 +110,10 @@ export function animateLock(root, phaseKey) {
     { opacity: 0.8, transform: 'translateY(4px)' },
     { opacity: 1, transform: 'translateY(0)' }
   ], { duration: 180, easing: enterEase });
+  const peek = panel.querySelector('.lock-devil');
+  if (peek) playMotion(peek, [
+    { transform: 'translateY(10px)' },
+    { transform: 'translateY(-5px)' },
+    { transform: 'translateY(0)' }
+  ], { duration: 300, easing: enterEase });
 }

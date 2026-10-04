@@ -1,6 +1,6 @@
 # Bad Influence — build and release plan
 
-**Continuation status:** durable Cloudflare backend implemented; local independent-browser gameplay and abrupt SQLite restart checks passed. See `docs/QA.md` for release evidence. The detailed sections below preserve the original proposal and should be read as starter context.
+**Continuation status:** durable Cloudflare backend and optional phase timers implemented. The user approved a cartoon devil mascot and requested richer reds, fuller screens and sliding phase transitions. See `docs/QA.md` for current release evidence. The detailed sections below preserve the original proposal as starter context.
 **Primary outcome:** two people each open the website on their own computer, join one room and play the complete game. Phones and an optional TV display use the same room system.
 **Planning date:** October 3, 2026.
 

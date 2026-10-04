@@ -1,11 +1,12 @@
 // Versioned app-shell cache only. Never cache API responses, room state or tokens.
 // Keep one coherent release active. Bump CACHE when shipping changed shell assets.
 // A new worker waits for old tabs to close; it never takes over a running game.
-const CACHE = 'bad-influence-shell-v4';
+const CACHE = 'bad-influence-shell-v5';
 const SHELL = [
   '/', '/index.html', '/styles.css', '/app.js', '/demo.js', '/motion.js',
   '/shared/engine.mjs', '/shared/prompts.mjs', '/manifest.webmanifest',
-  '/icon.svg', '/icon-192.png', '/icon-512.png'
+  '/icon.svg', '/icon-192.png', '/icon-512.png',
+  '/assets/devil-stand.webp', '/assets/devil-jump.webp', '/assets/devil-peek.webp'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));

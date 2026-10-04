@@ -2,6 +2,7 @@
 No production secrets, runtime installs, remote fonts, or external assets are embedded.
 """
 
+import base64
 import re
 from pathlib import Path
 
@@ -19,6 +20,11 @@ for path in [
     text = re.sub(r"^export ", "", text, flags=re.M)
     parts.append(text)
 js = "\n\n".join(parts).replace("</script", "<\\/script")
+# Keep the generated artwork local in the standalone demo as well.
+for asset in (ROOT / "public/assets").glob("*.webp"):
+    source = "/assets/" + asset.name
+    encoded = "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode()
+    js = js.replace(source, encoded)
 css = (ROOT / "public/styles.css").read_text()
 html = (ROOT / "public/index.html").read_text()
 html = re.sub(r"  <link .*?\n", "", html)

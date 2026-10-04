@@ -12,6 +12,11 @@ mkdirSync(shots, { recursive: true });
 
 function browser(who, ...args) {
   try {
+    if (['click', 'check'].includes(args[0]) && args[1]) {
+      execFileSync('agent-browser', ['--session', sessions[who], 'scrollintoview', args[1]], {
+        encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    }
     return execFileSync('agent-browser', ['--session', sessions[who], ...args], {
       encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
@@ -74,6 +79,8 @@ function armAnimationProbe(who) {
         target: this.id || (typeof this.className === 'string' ? this.className : this.tagName),
         duration: opts.duration ?? null,
         keyframes: Array.isArray(keyframes) ? keyframes.length : Object.keys(keyframes || {}).length,
+        firstTransform: Array.isArray(keyframes) ? keyframes[0]?.transform ?? null : keyframes?.transform ?? null,
+        lastTransform: Array.isArray(keyframes) ? keyframes.at(-1)?.transform ?? null : keyframes?.transform ?? null,
       });
       const testOptions = window.__motionQA.slow && typeof opts.duration === 'number'
         ? { ...opts, duration: 12_000 }
@@ -101,7 +108,6 @@ async function chooseAndSubmit(who, answer) {
 }
 
 function clickControl(who, selector) {
-  browser(who, 'scrollintoview', selector);
   browser(who, 'click', selector);
 }
 
@@ -131,10 +137,13 @@ try {
   browser('a', 'open', base);
   browser('a', 'set', 'viewport', '1440', '900');
   browser('a', 'wait', '#entry-form');
+  evaluate('a', `window.__qaNativeAnimate = Element.prototype.animate; Element.prototype.animate = undefined`);
   const timerControl = jsonEval('a', `document.querySelector('#phase-seconds')?.value ?? null`);
   check(timerControl === '0', `new room defaults to untimed play (${timerControl})`);
   browser('a', 'click', '#try-demo');
   waitFor('a', `document.querySelector('#stage-title') && document.querySelector('#lock-choice')`, 'solo demo question');
+  evaluate('a', `Element.prototype.animate = window.__qaNativeAnimate; delete window.__qaNativeAnimate`);
+  check(!/Uncaught|TypeError/i.test(browser('a', 'errors')), 'phase entry safely falls back when Element.animate is unavailable');
   check(jsonEval('a', `![...document.querySelectorAll('[role="timer"], [data-phase-timer], .phase-timer, .countdown')].some(el=>el.getClientRects().length)`), 'solo demo has no visible phase timer');
   saveScreenshot('a', 'solo-demo-question.png', true);
 
@@ -195,6 +204,9 @@ try {
   browser('a', 'set', 'viewport', '1440', '900');
   const firstQuestionAnimation = animationCalls('a', 'question-round-1');
   check(firstQuestionAnimation.length > 0, `question transition invokes Element.animate (${JSON.stringify(firstQuestionAnimation)})`);
+  const horizontalSlide = firstQuestionAnimation.find(call => call.target === 'main' && call.firstTransform?.includes('translateX') && call.lastTransform?.includes('translateX(0)'));
+  check(Boolean(horizontalSlide && horizontalSlide.duration === 290 && horizontalSlide.firstTransform === 'translateX(100%)'), `question enters with a full-width 290ms horizontal slide (${JSON.stringify(horizontalSlide || firstQuestionAnimation)})`);
+  check(firstQuestionAnimation.some(call => /phase-devil/.test(call.target)), 'the question transition animates the mascot pose');
   // The deadline is persisted server state. Refresh one player and compare the
   // displayed remaining seconds rather than relying on an in-memory JS value.
   browser('a', 'wait', '1300');
@@ -253,6 +265,8 @@ try {
     const nextB = remainingSeconds('b');
     check(Math.abs(nextA - nextB) <= 1 && nextA >= 25, `round ${round} starts a synchronized fresh countdown (${nextA}s, ${nextB}s)`);
     check(animationCalls('a', `question-round-${round}`).length > 0, `round ${round} question transition runs its entrance animation`);
+    const roundSlide = animationCalls('a', `question-round-${round}`).find(call => call.target === 'main' && call.firstTransform?.includes('translateX') && call.lastTransform?.includes('translateX(0)'));
+    check(Boolean(roundSlide), `round ${round} incoming screen slides horizontally`);
     check(animationCalls('b', `question-round-${round}`).length === 0, `reduced-motion suppresses round ${round} question animations on player B`);
     if (round === 2) {
       browser('a', 'focus', '#choice-0');
@@ -308,7 +322,7 @@ try {
     setAnimationMarker('a', `presence-round-${round}`);
     clickControl('a', '#continue-round');
     waitFor('a', `document.querySelector('#continue-round')?.disabled`, `A waits at round ${round} reveal`);
-    check(animationCalls('a', `presence-round-${round}`).length === 0, `round ${round} reveal entrance does not replay on same-phase presence update`);
+    check(animationCalls('a', `presence-round-${round}`).length === 0, `round ${round} reveal, mascot, and screen entrance do not replay on same-phase presence update`);
   }
 
   setAnimationMarker('a', 'final-scores');

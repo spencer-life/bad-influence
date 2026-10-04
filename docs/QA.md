@@ -3,6 +3,46 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Approved devil and fuller game screens
+
+The release candidate passes all 48 application tests and 27 template tests,
+plus security checks. The independent review's red-panel keyboard focus finding
+was fixed with a cream focus outline. Phase labels and small muted text were
+darkened, and the scores/status strip now has an explicit accessible group.
+New phases reset page scroll so a mobile player sees the next question heading.
+
+Two independent browsers completed all four rounds on the local durable Worker
+with matching 210/-10 scores. The final run includes the accessibility and scroll
+fixes. Mascot images load locally with empty alternative text and hidden
+decorative wrappers; home, lobby, questions, display, reveal and final screens
+have unique IDs. Refresh recovery, keyboard navigation, 320px reflow, display
+privacy and browser logs pass. See [full game report](qa-devil-game/browser-game.md).
+
+The timed suite verifies full-width 290ms horizontal entrances, mascot motion,
+same-phase deduplication, live reduced-motion cancellation and unavailable
+animation-API fallback, alongside shared deadlines, refresh recovery and a real
+private no-penalty timeout. See [motion report](qa-devil-motion/browser-motion.md).
+
+The regenerated offline HTML embeds all three WebP poses and completes the
+four-round solo demo without page errors. Settled home, answer, prediction,
+reveal and final screens have no axe WCAG A/AA violations. Gradient contrast
+checks remain manual/incomplete in axe; this is not a full accessibility audit.
+Keyboard navigation confirmed the skip control's cream focus outline on red.
+The complete multiplayer recording is local at
+`artifacts/bad-influence-devil-final.webm` and its MP4 counterpart.
+
+The three local transparent WebP assets total about 440 KB. Their generation
+mode, final prompts and paths are recorded in [mascot assets](mascot-assets.md).
+They are included in the version-five app-shell cache and standalone preview.
+Backend room storage, private projections and scoring remain unchanged.
+
+Cloudflare version `4d0503e7-b057-4cf0-b9ad-47920003f95d` is deployed from
+application commit `6f091a837f7c3163f7723f7fdde7eb6a0726ef32`. Both complete browser
+suites passed on the actual HTTPS game: untimed scores 210/-10, and timed scores
+70/110 after a private no-penalty timeout. See the [deployed game report](qa-devil-game-deployed/browser-game.md)
+and [deployed motion report](qa-devil-motion-deployed/browser-motion.md). Local
+mascot assets return HTTPS 200 with the application's self-only security policy.
+
 ## Motion and timed play continuation
 
 The updated implementation passes 48 application tests and 27 template tests,

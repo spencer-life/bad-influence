@@ -2,11 +2,11 @@
 
 ## Thesis
 
-A grown-up tabletop party game on a screen: clear type, a warm paper surface, a restrained red accent, and dry game copy. Most of the visual hierarchy comes from scale, spacing and alignment. The prompt is the hero; answer choices are large, readable controls. The UI should feel specific to a prediction game, not like a SaaS dashboard.
+A grown-up tabletop party game on a screen: clear type, warm paper, generous cherry-red and coral accents, dry game copy, and a mischievous cartoon devil. The user approved the three-pose devil concept and requested fuller screens and lively horizontal question transitions. The prompt remains the hero; answer choices are large, readable controls.
 
 ## Current proposal
 
-Warm off-white background, charcoal text, muted neutral surfaces and brick-red emphasis. No gradients, glass panels, stock illustrations, decorative charts, endless cards, remote fonts or heavy animation dependencies. A few real containers have a job: joining, waiting and reveal results. Answer options have substantial boundaries rather than decorative hairlines.
+Warm off-white background, charcoal text, burgundy, cherry and coral emphasis. The original generated devil holds a pitchfork by default, hops into phases, and peeks from waiting panels. Artwork is local, transparent WebP, decorative and excluded from accessibility announcements. No remote fonts or heavy animation dependencies. Containers serve joining, waiting and reveal results; answer options have substantial boundaries.
 
 The invitation headline now uses Georgia with system serif fallbacks, giving the home screen a tabletop/editorial voice without downloading fonts. Game prompts and controls retain Arial / Helvetica / system sans-serif for compact legibility. This remains a design proposal for human playtesting.
 
@@ -16,8 +16,9 @@ The desktop play screen uses two columns: prompt/context on the left, answer or 
 
 Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Do not add sound until there is a mute control and desktop-only games avoid duplicated audio.
 
-Motion marks a real change: staggered question/choice entrances, acknowledged
-lock-in feedback, scored reveal cards and a brief final-score celebration.
+Motion marks a real change: horizontal screen entrances, staggered choices,
+mascot hops and peeks, acknowledged lock-in feedback, scored reveal cards and
+a brief final-score celebration.
 Use transform/opacity, short ease-out transitions and immediate access to
 controls. Do not replay entrances on presence changes, repeated snapshots or
 selection updates. Cancel stale effects when the phase changes, and respect
@@ -39,7 +40,7 @@ The current official `vercel-labs/agent-skills` Web Design Guidelines skill and 
 
 Review the live lobby, answer, prediction, reveal, final-score and reconnect screens—not just the home page. Check short and long names, long options, keyboard-only interaction, 320px reflow, desktop zoom, every tone, dark-room legibility and phone safe areas. Check the display at actual TV distance. Compare this proposal with the user's current design Pages once accessible.
 
-Generated screenshots in `docs/screenshots` show a simulated game, not a live room. The warm/light direction is proposed; the user has not approved it yet.
+Generated screenshots in `docs/screenshots` show the original simulated game. Current target-specific QA screenshots show actual multiplayer rooms. The user approved the devil concept and requested the richer red direction; final human gameplay taste review remains useful.
 
 ## Continuation review
 

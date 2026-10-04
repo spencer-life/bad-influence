@@ -2,7 +2,8 @@
 
 The starter is imported into `spencer-life/bad-influence`, a private repository
 created from `spencer-life/project-template`. Template initialization was merged
-in PR #3. Build/release work is tracked in issue #2; motion/timers in issue #5.
+in PR #3. Build/release work was tracked in issue #2; motion/timers in issue #5.
+The approved devil, richer reds and full screen motion are tracked in issue #7.
 
 The main use case remains two adults on two separate computers, each with a
 complete playable screen. Phones and a shared display are optional. Retain the
@@ -22,11 +23,16 @@ without scoring. Accepted command retries stay acknowledged across expiry.
 Native CSS/WAAPI motion runs once per real phase or locked-choice transition,
 with live reduced-motion cancellation. Countdown updates avoid full rendering.
 
-The design keeps warm paper, charcoal and brick red, with Georgia invitation
+The design keeps warm paper and charcoal with richer cherry, burgundy and coral,
+plus the user-approved cartoon devil. Three transparent local WebP poses cover
+the default pitchfork stance, jump and peek. Screen entrances slide horizontally
+on real phase changes; decorative effects respect live reduced-motion changes.
+Final prompts and asset paths are recorded in `docs/mascot-assets.md`.
+The interface uses Georgia invitation
 headlines and system sans-serif game controls. Local design-taste guidance was
 applied to the home surface, and the Vercel web-design-guidelines skill is
 installed in `.agents/skills`. Game controls retain native semantics, keyboard
-access, reduced motion and 320px reflow. Human taste approval remains open.
+access, reduced motion and 320px reflow. Human gameplay taste review remains open.
 
 Run `mise run ci`, `mise run security`, `mise run app:runtime`, and
 `BASE_URL=<running-worker> mise run app:browser` plus `mise run app:motion`
@@ -41,12 +47,16 @@ Follow `AGENTS.md` and the inherited Git workflow for further work.
 ## Delivered playtest
 
 HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. Cloudflare version
-`70e1f5c6-5dbd-4432-be8f-38c24cd47886` deployed from application commit
-`90e0177f0c8731834fd635d79e98908d192e2ecd`. Two independent browsers completed
+`4d0503e7-b057-4cf0-b9ad-47920003f95d` deployed from application commit
+`6f091a837f7c3163f7723f7fdde7eb6a0726ef32`. Two independent browsers completed
 both untimed and timed four-round games on that URL, refreshed seats without
 resetting deadlines, and agreed on final scores. The real timeout kept answers
-private and scores unchanged. Evidence is in `docs/qa-motion-game-deployed/`
-and `docs/qa-motion-deployed/`. Physical devices remain untested.
+private and scores unchanged. Evidence is in `docs/qa-devil-game-deployed/`
+and `docs/qa-devil-motion-deployed/`. The approved devil, richer red layouts,
+full-width slides, reduced-motion cancellation, local assets, keyboard and
+narrow layouts all passed on that URL. PR #8 delivers issue #7. A complete
+local multiplayer recording is `artifacts/bad-influence-devil-final.mp4`.
+Physical devices remain untested. Earlier release evidence remains in QA.
 
 Mise npm tool locks require the tracked `.mise/locks/` dependency sidecars as
 well as `mise.lock`; these are reproducibility inputs, not caches. GitHub CI
