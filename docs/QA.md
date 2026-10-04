@@ -18,6 +18,8 @@ formatting, Markdown, the verified local-vendor build, workflow security checks
 and the dependency audit. The offline shell test follows HTML scripts and their
 module dependencies, including GSAP. The multiplayer backend and 90-question
 deck are unchanged by this release.
+Clean-runner CI exposed the inherited absence of a dependency-install step;
+the app check/test/build tasks now share a frozen-lockfile install prerequisite.
 
 The final local four-round game passed in two independent browser profiles,
 including matching 210/-10 standings, private answers, refreshed seats, native

@@ -29,8 +29,9 @@ on its global initializer; the browser checks caught and corrected that path.
 
 After changing the pinned version, run `aube install`, then `aube run vendor:gsap`.
 The build checks that the committed browser asset matches the installed pinned
-package before copying the shell. CI installs the frozen lockfile through the
-existing template workflow. The version-seven service-worker shell caches GSAP,
+package before copying the shell. The app check/test/build tasks depend on one
+`app:install` task with a frozen lockfile, so the existing template's CI entrypoint
+also works on a clean checkout. The version-seven service-worker shell caches GSAP,
 and `scripts/make-preview.py` embeds it into the offline standalone HTML.
 
 ## Skills actually applied

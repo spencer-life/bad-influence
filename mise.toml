@@ -83,16 +83,23 @@ description = "Preview pending issue publication without publishing"
 extends = "issues"
 run = "gh-issue-sync push --dry-run"
 
+[tasks."app:install"]
+description = "Install pinned application dependencies without changing the lockfile"
+run = "aube install --frozen-lockfile"
+
 [tasks."app:check"]
 description = "Check application JavaScript syntax"
+depends = ["app:install"]
 run = "aube run --no-install check"
 
 [tasks."app:test"]
 description = "Test rules, HTTP multiplayer, durability, and cache boundaries"
+depends = ["app:install"]
 run = "aube run --no-install test"
 
 [tasks."app:build"]
 description = "Build the static app shell for the Worker"
+depends = ["app:install"]
 run = "aube run --no-install build"
 
 [tasks.dev]
