@@ -3,6 +3,30 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Supplied situation questions
+
+The 90-question candidate passes 49 application tests and 27 template tests.
+It has 30 questions written for each tone, with cumulative selectable pools of
+30 Mild, 60 After hours and 90 Couples. A compatibility test verifies that all
+original 60 question IDs, text, choices, packs and order remain unchanged for
+persisted rooms. The appended q061–q090 include fourteen editorial adjustments
+for distinct responses and feasible premises; see the [review](question-batch-review.md).
+This does not constitute an editorial review of the original starter deck.
+
+An independent tester completed a 12-round Couples game in separate browser
+profiles with both players at 12/12 and 220 points. Five newly added questions
+appeared, and every rendered prompt matched the canonical source and the
+browser-imported served module. This supplemental run preceded the final copy
+changes to q063, q066 and q073; see the [content report](qa-questions-local/question-content.md).
+The final rebuilt candidate also completed the full four-round browser suite,
+including privacy, refresh recovery, keyboard controls, 320px layout and clean
+browser logs. Both players saw matching 210/-10 standings. See the
+[final local game report](qa-questions-local/browser-game.md).
+
+The version-six app-shell cache includes the expanded deck and waits for old
+tabs to close before activating. Existing game decks keep their saved questions.
+The standalone preview was regenerated with the same 90-question source.
+
 ## Approved devil and fuller game screens
 
 The release candidate passes all 48 application tests and 27 template tests,

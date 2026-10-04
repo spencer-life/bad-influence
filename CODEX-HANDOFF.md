@@ -4,6 +4,10 @@ The starter is imported into `spencer-life/bad-influence`, a private repository
 created from `spencer-life/project-template`. Template initialization was merged
 in PR #3. Build/release work was tracked in issue #2; motion/timers in issue #5.
 The approved devil, richer reds and full screen motion are tracked in issue #7.
+The supplied 30-question situation batch is tracked in issue #9. The deck now
+has 90 questions, with 30 written for each tone and cumulative pools of 30/60/90.
+The original q001–q060 remain unchanged for persisted games; reviewed additions
+are q061–q090. See `docs/question-batch-review.md` for the fourteen tightened items.
 
 The main use case remains two adults on two separate computers, each with a
 complete playable screen. Phones and a shared display are optional. Retain the
