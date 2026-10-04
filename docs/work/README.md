@@ -1,7 +1,8 @@
-# Local work items
+# Unpublished Bad Influence work items
 
-Store work items here for local-only projects or durable drafts awaiting GitHub
-publication. Use `0001-short-title.md`, selecting the next unused number.
+Use GitHub Issues for normal work. Store durable drafts here when repository
+access is unavailable, pending publication. Use `0001-short-title.md`, selecting
+the next unused number.
 Keep secrets and private secret references out of these tracked files.
 
 Use this small format, filling in the actual task:

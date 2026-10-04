@@ -1,26 +1,28 @@
-# Contributing
+# Contributing to Bad Influence
 
-Review and trust `mise.toml`. Run `mise run setup` on first use, after changing
-pinned tools or dependency setup, or when required tools are unavailable. Follow
-[the Git workflow](docs/git-workflow.md) for focused branches, stacked PRs,
-delivery, and cleanup. Local projects deliver to local `main`; hosted projects
-deliver through PRs within authority.
+Inspect current work, the relevant implementation and [AGENTS.md](AGENTS.md).
+Use the existing private repository, an issue and its owning branch where
+appropriate; follow [issues](docs/issues.md) and [Git delivery](docs/git-workflow.md).
+Preserve the game, [design direction](DESIGN.md), deployment and unrelated work.
 
-Use or reuse a GitHub issue or tracked work item. Describe the problem and
-acceptance criteria; small related corrections can use the current issue.
-See [the issue workflow](docs/issues.md).
+Review `mise.toml`; use `mise run setup` when the pinned tools/dependencies need
+setup. [README](README.md#develop) explains the durable local preview.
+[Stack validation](docs/stacks.md#validation-and-release) maps changes to real
+checks. Documentation edits require Markdown lint and affected-link/conflict
+review; use `mise run ci` for setup or validation guidance changes. Workflow and
+security changes also require `mise run security`. UI/motion work follows the
+[design router](docs/design.md) and actual browser checks. Stop the preview before
+a clean rebuild. Report blocked or partial validation precisely.
 
-Run affected checks before submission. Use `mise run ci` for changes to setup,
-tasks, or validation scripts, and `mise run security` for workflow/security changes.
-For documentation-only edits, lint the changed Markdown files with
-`mise exec -- rumdl check <files>`. Report blocked checks explicitly. Include the
-issue or work-item reference, resulting behavior, and validation in the PR description.
+PR descriptions explain the problem and final behavior, link the issue and
+include relevant validation/limits. Batch pushes at reviewable points. Merge
+routine authorized work after required checks and effective safeguards pass;
+verify the actual merge before closing work or removing its branch. A docs-only
+PR does not require a game deployment.
 
-The ignored `.issues/` directory is a local mirror of GitHub issues; do not commit
-it. Tracked work items under `docs/work/` may be committed. Do not commit secrets,
-dependencies, build output, or machine configuration. Commit lockfiles and reviewed
-dependency build policies. Publishing, merging, releases, and deployments follow
-user authorization and effective rules.
-
-Each generated project must choose its license and update its documentation,
-security reporting route, and application checks during initialization.
+Keep ignored `.issues/`, `.repo-state/`, `.wrangler/`, generated artifacts,
+dependencies and machine configuration out of commits. `docs/work/` can preserve
+unpublished work when GitHub is unavailable. Commit intentional lockfiles and
+reviewed dependency build policies. Treat vendored GSAP and installed skill
+licenses/invocation settings as part of the maintained source. Publishing,
+settings changes and deployment follow the session's authority and project rules.
