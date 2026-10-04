@@ -53,7 +53,9 @@ export async function startServer({ port = 8787, host = '127.0.0.1', hostGraceMs
       phaseTimers.delete(timer);
       if (entry.phaseTimer === timer) entry.phaseTimer = null;
       if (expirePhase(entry.room)) broadcast(entry);
-      else schedulePhase(entry);
+      // A timed reveal can start another timed reveal (or the next batch).
+      // Re-arm after every transition, not only after a premature wake-up.
+      schedulePhase(entry);
     }, Math.max(0, entry.room.phaseDeadline - Date.now()));
     timer.unref(); entry.phaseTimer = timer; phaseTimers.add(timer);
   }

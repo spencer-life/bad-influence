@@ -25,9 +25,9 @@ const req = (path, method = 'GET', data, token) => new Request(`https://room.tes
   headers: { ...(data === undefined ? {} : { 'content-type': 'application/json' }), ...(token ? { authorization: `Bearer ${token}` } : {}) },
   body: data === undefined ? undefined : JSON.stringify(data)
 });
-async function makeRoom() {
+async function makeRoom(options = {}) {
   const state = new FakeState(), room = new Room(state, env);
-  const response = await room.fetch(req('/create', 'POST', { code: 'ABC234', name: 'Avery', rounds: 4 }));
+  const response = await room.fetch(req('/create', 'POST', { code: 'ABC234', name: 'Avery', rounds: 4, ...options }));
   assert.equal(response.status, 201);
   return { state, room, host: await response.json() };
 }
@@ -283,4 +283,115 @@ test('a stalled join body times out without blocking state reads or the room que
   const joinResponse = await pendingJoin;
   assert.equal(joinResponse.status, 408);
   assert.equal(room.room.players.length, 1);
+});
+
+async function batchFixture() {
+  const fixture = await makeRoom({ flow: 'batch', rounds: 5 });
+  const { room, host } = fixture;
+  const guest = await (await room.fetch(req('/join', 'POST', { name: 'Blair' }))).json();
+  const display = await (await room.fetch(req('/display', 'POST', {}))).json();
+  const send = async (session, type, extra = {}) => {
+    const action = { id: crypto.randomUUID(), type, ...extra };
+    const response = await room.fetch(req('/actions', 'POST', action, session.token));
+    assert.equal(response.status, 200, await response.text());
+    return action;
+  };
+  const view = async session => (await room.fetch(req('/state', 'GET', undefined, session.token))).json();
+  await send(host, 'accept', { accepted: true });
+  await send(guest, 'accept', { accepted: true });
+  await send(host, 'start');
+  return { ...fixture, guest, display, send, view };
+}
+async function sealBatch(fixture) {
+  const { host, guest, send, view } = fixture;
+  for (const session of [host, guest]) {
+    for (let i = 0; i < 5; i++) {
+      const current = await view(session);
+      await send(session, 'answer', { roundId: current.roundId, option: session === host ? 0 : 2 });
+    }
+  }
+  let last;
+  for (const session of [host, guest]) {
+    for (let i = 0; i < 5; i++) {
+      const current = await view(session);
+      last = await send(session, 'predict', { roundId: current.roundId, option: session === host ? 2 : 1, stake: 25 });
+    }
+  }
+  return last;
+}
+async function forceAlarm(room, storage) {
+  const overdue = structuredClone(room.room);
+  overdue.phaseDeadline = Date.now() - 1;
+  await storage.put('room', overdue);
+  room.room = overdue;
+  await room.alarm();
+}
+
+test('batch exposure and each reveal are durable; automatic alarms score one prediction at a time', async () => {
+  const fixture = await batchFixture();
+  const { state, room, host, guest, display } = fixture;
+  const last = await sealBatch(fixture);
+  assert.equal(room.room.phase, 'exposure');
+  assert.ok(state.storage.alarm <= room.room.phaseDeadline);
+  assert.deepEqual(room.room.players.map(p => p.score), [100, 100]);
+  let restored = new Room(state, env);
+  await restored.init;
+  assert.equal(restored.room.phase, 'exposure');
+  assert.equal(restored.room.phaseDeadline, room.room.phaseDeadline);
+  assert.equal((await restored.fetch(req('/actions', 'POST', last, guest.token))).status, 200);
+  const privateView = await (await restored.fetch(req('/state', 'GET', undefined, display.token))).json();
+  assert.equal(privateView.answers, null);
+  assert.equal(privateView.results, null);
+  await forceAlarm(restored, state.storage);
+  assert.equal(restored.room.phase, 'reveal');
+  assert.deepEqual(restored.room.players.map(p => p.score), [125, 100]);
+  assert.equal(state.storage.values.get('room').players[0].score, 125);
+  const first = await (await restored.fetch(req('/state', 'GET', undefined, display.token))).json();
+  assert.equal(first.results.length, 1);
+  assert.deepEqual(Object.keys(first.answers), [guest.playerId]);
+  const firstDeadline = restored.room.phaseDeadline;
+  restored = new Room(state, env);
+  await restored.init;
+  assert.equal(restored.room.phaseDeadline, firstDeadline);
+  const resumed = await (await restored.fetch(req('/state', 'GET', undefined, host.token))).json();
+  assert.equal(resumed.revealStepId, first.revealStepId);
+  assert.deepEqual(resumed.players.map(p => p.score), [125, 100]);
+  for (let step = 1; step < 10; step++) {
+    await forceAlarm(restored, state.storage);
+    assert.ok(state.storage.alarm > Date.now(), 'Each automatic result must schedule its next wake-up');
+  }
+  assert.deepEqual(restored.room.players.map(p => p.score), [225, -25]);
+  await forceAlarm(restored, state.storage);
+  assert.equal(restored.room.phase, 'finished');
+  assert.deepEqual(restored.room.players.map(p => [p.hits, p.attempts]), [[5, 5], [0, 5]]);
+});
+
+test('a failed reveal pause preserves committed state and its alarm; pause survives recreation', async () => {
+  const fixture = await batchFixture();
+  const { state, room, host, guest } = fixture;
+  await sealBatch(fixture);
+  await forceAlarm(room, state.storage);
+  const current = await fixture.view(host);
+  const deadline = room.room.phaseDeadline;
+  const pause = { id: crypto.randomUUID(), type: 'pause', batchId: current.batchId, revealStepId: current.revealStepId };
+  state.storage.failPut = true;
+  assert.equal((await room.fetch(req('/actions', 'POST', pause, host.token))).status, 500);
+  assert.equal(room.room.phaseDeadline, deadline);
+  assert.equal(state.storage.values.get('room').phaseDeadline, deadline);
+  assert.ok(state.storage.alarm <= deadline);
+  assert.equal((await room.fetch(req('/actions', 'POST', pause, host.token))).status, 200);
+  const paused = new Room(state, env);
+  await paused.init;
+  const visible = await (await paused.fetch(req('/state', 'GET', undefined, guest.token))).json();
+  assert.equal(visible.paused, true);
+  assert.equal(visible.phaseDeadline, null);
+  const scores = visible.players.map(p => p.score);
+  await paused.alarm();
+  assert.deepEqual(paused.room.players.map(p => p.score), scores);
+  assert.equal((await paused.fetch(req('/actions', 'POST', {
+    id: crypto.randomUUID(), type: 'resume', batchId: visible.batchId, revealStepId: visible.revealStepId,
+  }, guest.token))).status, 200);
+  assert.ok(paused.room.phaseDeadline > Date.now());
+  assert.ok(state.storage.alarm <= paused.room.phaseDeadline);
+  assert.deepEqual(paused.room.players.map(p => p.score), scores);
 });
