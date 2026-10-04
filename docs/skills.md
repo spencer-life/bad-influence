@@ -1,4 +1,4 @@
-# Discover and use skills
+# Discover and use Bad Influence skills
 
 Skills provide task-specific instructions and resources. Start with available
 metadata from the session, repository `.agents/skills`, user `~/.agents/skills`,
@@ -6,9 +6,20 @@ and configured legacy/plugin roots. Do not scan unrelated home directories. Use
 metadata and task context to choose only skills that materially improve the
 work. Load the full `SKILL.md` and only the supporting references needed for the
 current task before following a skill. Prefer a useful skill already available in
-the project, session, or machine.
+the project, session, or machine. The project tracks the reviewed Vercel guideline
+skill and fourteen Emil skills; preserve their resources, licenses and invocation
+settings. [Design resources](design/resources.md) owns their UI/motion triggers;
+[motion implementation](motion-implementation.md) records source revisions and
+GSAP/Motion fallbacks. Installed native/framework skills do not imply those stacks.
 
-Before CLI/browser fallbacks, inspect connected plugins and MCP capabilities.
+Use available `astra-orchestrator` guidance for substantive repository work and
+`guidance-audit` for changed instructions within the current session's delegation
+and audit scope. Aube and mise skills apply to their existing tool ownership;
+`agent-browser` and `local-preview` apply to real browser/preview work. Missing
+personal skills do not justify installing another framework or blocking useful
+work; use supported commands and official documentation, stating material gaps.
+
+For tasks needing an integration, inspect relevant connected plugin/MCP capabilities.
 Prefer relevant [Vercel plugin](https://vercel.com/plugin) skills and knowledge
 when exposed. Use available [Vercel MCP documentation search](https://vercel.com/docs/agent-resources/vercel-mcp/tools)
 for Vercel product docs; Skills.sh discovery is a separate capability. Choose
@@ -66,7 +77,7 @@ access or tools. The CLI's Codex global target (`~/.codex/skills`) may differ fr
 A selector such as `owner/repo@skill-name` names a skill, not a pinned version.
 
 For substantive JavaScript or TypeScript work with installed dependencies, also
-follow [Intent guidance](stacks.md#dependency-guidance-and-tanstack). Intent
+follow [Intent guidance](stacks.md#dependency-guidance). Intent
 discovers dependency-provided, versioned guidance and complements project skill
 discovery.
 

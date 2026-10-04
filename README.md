@@ -109,9 +109,11 @@ SSE keeps an active room awake, so close game tabs when finished. Reconnects
 always receive a fresh authoritative snapshot.
 
 The project follows [project-template](https://github.com/spencer-life/project-template)
-and its [Git workflow](docs/git-workflow.md). Work is tracked in
-[issue #2](https://github.com/spencer-life/bad-influence/issues/2) and the motion
-continuation in [issue #5](https://github.com/spencer-life/bad-influence/issues/5).
+and its adapted [Git workflow](docs/git-workflow.md). Use [the issue workflow](docs/issues.md)
+for current work; completed release history is in the handoff and QA. The
+[guidance adaptation](docs/project-adaptation.md) records the reviewed upstream
+revision and scope. UI work follows the [design router](docs/design.md), preserving
+the established direction; future substantial UI work can use editable Figma.
 
 Useful context: [handoff](CODEX-HANDOFF.md), [design direction](DESIGN.md),
 [build plan](BUILD-PLAN.md), and [product brief](PRODUCT.md).

@@ -18,12 +18,14 @@ A disconnected player keeps their seat. Controls transfer if the host does not r
 
 ## Content
 
-60 original starter prompts: 20 Mild, 20 After hours, 20 Couples. Mild draws only from Mild; After hours mixes Mild and After hours; Couples mixes all three, with the broader tone disclosed before consent. The labels are content permissions, not guarantees that every card is spicy. No prompt repeats within a match, but later matches can repeat prompts.
+The current deck has 90 prompts: 30 written for each tone, including the 60 original starter prompts and 30 reviewed additions. Mild draws from 30; After hours mixes two tones for 60; Couples mixes all three for 90, with the broader tone disclosed before consent. The labels are content permissions, not guarantees that every card is spicy. No prompt repeats within a match, but later matches can repeat prompts. Original IDs and content remain stable for persisted decks; see [the question review](docs/question-batch-review.md).
 
 Examples include a mood-killer choice, a hypothetical wrong-chat message, quietly judging somebody's house, and predicting a partner's reaction to “Behave tonight.” No access to actual messages, photos or browsing history exists. No compulsory drinking, sexual dares, graphic sexual content, private-history disclosures or psychological diagnosis is part of the game.
 
-## Not in this release
+## Delivered and remaining scope
 
-Persistent production rooms, deployed hosting, QR join codes, final install/update instructions, sound design, public matchmaking, accounts, chat/video calling, monetization, live AI, custom prompts and additional minigames. QR joining is a desired convenience, not a requirement for two computers to play.
+The live game uses Cloudflare Workers with SQLite-backed durable rooms and private player projections. Untimed play is the default, with optional 30/60-second server-owned answer/prediction deadlines; timeout skips privately without changing points. Local GSAP timelines coordinate phase and mascot motion, respecting reduced motion. Current release identity and browser evidence are in [the handoff](CODEX-HANDOFF.md) and [QA](docs/QA.md).
 
-The name, palette, exact stakes, pack mixing, round count and copy have not received final user design/playtest approval. The concept name was selected conversationally, not cleared as a commercial brand.
+QR join codes, sound with a mute control, custom prompts and additional minigames remain future scope. Accounts, public matchmaking, chat/video calling, monetization and live AI are not requirements. The app shell supports a PWA, but physical installation/update/resume and device playtesting remain unverified. QR joining is a desired convenience, not a requirement for two computers to play.
+
+The user approved the devil concept and requested richer reds and lively transitions; preserve that direction. Human gameplay/tone and final visual taste review remain open, as does playtesting the exact stakes and pack mixing. The concept name was selected conversationally, not cleared as a commercial brand.

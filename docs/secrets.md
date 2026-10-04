@@ -1,78 +1,28 @@
-# Proton Pass and CI secrets
+# Bad Influence credentials
 
-Proton Pass is the preferred secret source when a project needs credentials.
-The base checks do not need any. Use `pass-cli run` with its default output masking
-to supply secrets only to the command that consumes them. Do not print secrets,
-disable masking, inject plaintext files, or commit real secret references.
+Keep secrets, real secret references, room tokens and private answers out of
+commits, issues, logs, screenshots and chat. Ordinary tests and CI do not need
+production credentials. Local room state and generated browser artifacts remain
+ignored. [SECURITY.md](../SECURITY.md) owns vulnerability reporting.
 
-## Local Codex and ChatGPT
+Reuse the environment's existing approved GitHub and Cloudflare authentication.
+Credentials establish access, not permission to deploy or change account policy.
+Do not replace working credential helpers or copy tokens between sessions.
 
-Use the existing approved Proton session and protected profile when available.
-Codex's machine-specific agent skill can resolve the configured item privately;
-the repository must not rely on its personal filesystem path. Keep that agent's
-scoped token/session separate from CI. Do not replace working `gh`, credential
-manager, or SSH authentication merely because Pass is available.
+When Proton Pass is the configured credential source, use its available skill
+and `pass-cli run` with default masking to inject secrets only into the consuming
+command. Preserve the protected session/profile. Use a protected ignored file
+of references only if needed; never write resolved plaintext secrets. The
+repository does not depend on a personal skill path or vault item. Keep remote
+agent-reason metadata concise when the configured access flow requires it.
 
-In environments without a CLI or authenticated session, prepare the non-secret
-work and hand off the credential-dependent step. Never ask someone to paste a
-token or secret into chat. In Cloud, configure credentials through environment
-settings and verify whether the execution phase can access them; setup secrets
-may not persist into that phase.
+If access is missing, complete independent work and escalate the concrete
+credential-dependent blocker through approved mechanisms. Never request a token
+in chat. Cloud environment settings are separate from setup exports; verify the
+consumer can actually access its credentials.
 
-For local reference files, use a protected ignored file containing references
-and non-secret values only. Pass it to `pass-cli run --env-file` and the consumer
-command. Do not create a plaintext `.env` of resolved values. A session must not
-be cached, committed, or attached to a handoff. For configured AI-agent access,
-include a concise `PROTON_PASS_AGENT_REASON` on remote operations.
-
-## GitHub Actions integration
-
-Proton publishes a CLI installer Action. Its recommended noninteractive
-authentication uses a Personal Access Token, provided through
-`PROTON_PASS_PERSONAL_ACCESS_TOKEN`. Create a **separate CI token**, limited to
-the required vault/item, with viewer access and an appropriate expiry. Templates
-do not provision this token or GitHub secrets. Token availability depends on the
-Proton plan. CLI sessions last two hours; authenticate per ephemeral job.
-
-When a project adds real credential-dependent tests or deployment, create a
-dedicated trusted workflow/job. Put the CI token in the relevant GitHub environment
-secret `PROTON_PASS_PERSONAL_ACCESS_TOKEN` and the required reference in a secret
-such as `PROTON_DATABASE_URL_REF`. Use environment gates and least-privilege
-permissions appropriate to the operation. Do not expose these to untrusted PR
-code; do not use `pull_request_target` as a secret-access shortcut.
-
-Example **steps for a trusted job**, after checkout and mise setup, once the
-project has an actual `integration:test` task:
-
-```yaml
-- name: Install and authenticate Proton Pass CLI
-  uses: protonpass/install-cli-action@9a5ae5819440dc2cb1c154823193ea30f18926e3 # v1
-  with:
-    version: '2.4.2'
-    platform: linux-x86_64
-    hash: 4089bdf5981140ac5bee65d2d79bf98767537f54d33197b79e5f86c630714842
-  env:
-    PROTON_PASS_PERSONAL_ACCESS_TOKEN: ${{ secrets.PROTON_PASS_PERSONAL_ACCESS_TOKEN }}
-- name: Run credential-dependent tests
-  run: pass-cli run -- mise run integration:test
-  env:
-    DATABASE_URL: ${{ secrets.PROTON_DATABASE_URL_REF }}
-    PROTON_PASS_AGENT_REASON: CI integration tests
-```
-
-The installer verifies the binary hash and logs in when the token is supplied.
-The second step resolves its reference for the child command and masks output.
-Review/version the action, CLI, and matching platform hash together. Do not cache
-the Pass session or export resolved secrets to every subsequent workflow step.
-For sensitive actions, review exit codes and avoid automatic retries of commands
-with side effects. Ordinary template CI never invokes this example.
-
-Proton also offers a secret-loading Action that can export values to later steps.
-Prefer the command-scoped CLI approach here to keep secret exposure limited.
-No Proton credential, real reference, vault item, or authentication configuration
-is created or changed by this template's setup.
-
-References: [Proton CLI login](https://protonpass.github.io/pass-cli/commands/login/),
-[token scope and expiration](https://proton.me/support/pass-access-tokens),
-[official installer Action](https://github.com/protonpass/install-cli-action),
-and [masked command execution](https://protonpass.github.io/pass-cli/commands/contents/run/).
+Add CI secrets or a trusted credential-dependent job only for an authorized real
+consumer. Keep tokens scoped, expiring and separate from personal sessions;
+exclude untrusted PR code. Do not use `pull_request_target`, broad exports,
+masked-output bypasses or cached sessions as shortcuts. Inspect state before
+retrying an external mutation; authentication is not evidence it failed safely.

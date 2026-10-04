@@ -1,59 +1,36 @@
-# Working in this repository
+# Working on Bad Influence
 
-Use repository mise tasks and preserve unrelated edits. Carry authorized work
-through relevant validation; report results and limitations.
+Bad Influence is a private prediction game for two to eight adults. Each player
+can play entirely on their own computer; phones and a shared display are optional.
+Preserve the established design in [DESIGN.md](DESIGN.md), the vanilla browser,
+local GSAP runtime and Cloudflare Worker with SQLite Durable Objects.
 
-- Keep secrets and real secret references out of commits, logs, and chat.
-- Before substantive work, select, load, and use relevant skills available in
-  session, repository, and global scopes. During setup or when a useful skill
-  gap arises, find suitable missing skills and record durable routes using
-  [Skill discovery](docs/skills.md).
-- Use or reuse an issue for repository work; use tracked Markdown when GitHub is
-  unavailable. Read the issue workflow before starting or updating work.
-- Hosted work uses PRs; stack layers target their parent, other PRs target `main`.
-  Commit coherent work frequently, push useful checkpoints, and merge routine
-  work after validation and applicable safeguards. The Git workflow defines
-  authority and exceptions; scoped repository rules and user directions apply.
-- Run affected checks. Use `mise run ci` for setup, task, or validation changes;
-  use `mise run security` for workflow or security changes.
+- Inspect current work and the relevant implementation before changing it.
+  Preserve unfinished edits and continue on the branch that owns the task.
+- Carry authorized work through validation and routine delivery. Resolve routine
+  choices; ask only about material uncertainty or genuine blockers.
+- Keep secrets, credentials and private room state out of commits, logs and chat.
+  Accepted actions require durable commit; keep API responses and tokens out of
+  HTTP/service-worker caches. Seat credentials use existing localStorage recovery.
+- Select relevant skills through [skill discovery](docs/skills.md); load only
+  task-specific details. Before substantive JS/TS work, run `intent list` and
+  follow [dependency guidance](docs/stacks.md#dependency-guidance).
+- Use or reuse an issue, make coherent commits and batch useful pushes.
+  Complete applicable checks, confirm the merge and clean up only delivered work
+  under the [Git policy](docs/git-workflow.md).
+- Run checks for the affected behavior. [Contributing](CONTRIBUTING.md) and
+  [stack/validation guidance](docs/stacks.md#validation-and-release) own the commands;
+  previous QA reports do not prove a changed implementation works.
 
-Read supporting guidance when the task needs it, before the relevant operation:
+Load the relevant route before its operation:
 
 | Task | Guidance |
 | --- | --- |
-| Setup, unfamiliar environment, or missing tools/access | [Environments](docs/environments.md) |
-| Work tracking or issue editing | [Issue workflow](docs/issues.md) |
-| Branches, stacked PRs, delivery, cleanup, or dependency maintenance | [Git workflow](docs/git-workflow.md) |
-| JS/TS dependencies or implementation; application stack selection | [Stacks: aube and Intent](docs/stacks.md) |
-| Credentials or secret-dependent commands | [Secrets: Proton Pass](docs/secrets.md) |
-| Create or initialize a hosted project | [New project recipe](docs/new-project.md) |
-| GitHub settings or CI access | [Repository setup](docs/repository-setup.md) |
-| Creating a local-only project | [Local setup](docs/local-projects.md) |
-| Updating this reusable foundation | [Template maintenance](docs/template-maintenance.md) |
-| Preparing a PR | [Contributing](CONTRIBUTING.md) |
-
-## Bad Influence application
-
-- Retain the lightweight vanilla-JavaScript browser and dependency-free shared
-  rules engine. The production
-  backend is `worker.mjs`, with one SQLite-backed Durable Object per room.
-- Run `intent list` before substantive JavaScript work; GSAP is the sole
-  third-party browser package. Use pinned mise tools and Aube scripts.
-- For coordinated animation, use the official `greensock/gsap-skills` core, timeline
-  and performance skills plus available `motion` and `animate` guidance. See
-  [motion implementation](docs/motion-implementation.md) for reviewed sources and
-  fallback documentation. Keep the local GSAP asset, pinned dependency and standalone
-  preview in sync; do not add a second engine without a concrete capability need.
-- The requested Emil Kowalski package is installed project-wide in `.agents/skills/`.
-  Use `animate` to build motion and `review-animations` to assess a stable change;
-  retain explicit-only rules on prototype and library-selection skills.
-- For UI changes, load the project `web-design-guidelines` skill and fetch its
-  current Vercel guidelines. For the invitation/home surface, use an available
-  local design skill within its scope; preserve `DESIGN.md` and native controls.
-- Backend changes require persistence, privacy, concurrent-action, and retry
-  tests. Before deploying, complete `tests/browser-game.mjs` with independent
-  browser sessions against the durable backend. Recheck the deployed URL.
-- Never cache API responses or credentials. Acknowledge accepted commands only
-  after durable commit. Keep room storage local during development.
-- The inherited Node server remains a reference playtest transport; it is not
-  the production deployment. Do not serve the static shell as multiplayer.
+| Product, architecture or release context | [Product](PRODUCT.md), [stack](docs/stacks.md), [handoff](CODEX-HANDOFF.md) |
+| UI/UX, visual changes, accessibility or motion | [Design router](docs/design.md) |
+| Work tracking or issue editing | [Issues](docs/issues.md) |
+| Branches, PRs, delivery or cleanup | [Git workflow](docs/git-workflow.md) |
+| Setup, tools, preview or environment access | [Environments](docs/environments.md) |
+| Credentials or security concerns | [Secrets](docs/secrets.md), [security reporting](SECURITY.md) |
+| GitHub settings or CI access | [Repository safeguards](docs/repository-setup.md) |
+| Project-guidance or template refresh | [Selective adaptation](docs/project-adaptation.md) |
