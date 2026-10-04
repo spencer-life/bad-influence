@@ -63,6 +63,27 @@ The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
 
+## Delivered compact reveal controls
+
+The side-chat application commit `60140c1951341cb9d97337bc2d0fe52b7eb5cec1`
+is released as Cloudflare version `3aa4c64b-9363-49ca-8417-45c6a6931728` at
+<https://bad-influence.spencer-8ec.workers.dev>. Issue #17 tracks routine delivery.
+The existing implementation was preserved: sticky reveal countdown/pause,
+compact mobile results, a single Enable sound action with Ready preferences,
+timed-only pace help and reactions based on stakes and published results.
+The version-nine shell caches its new reaction module. Backend rules, storage,
+GSAP, prompt content, dependencies and deployment settings are unchanged.
+
+All 71 application tests, 27 repository tests and security checks passed.
+Independent code/visual review found no material issues. Full five-question,
+ten-verdict games passed against local SQLite and live HTTPS, with matching
+225/−25 scores, future-result privacy, refresh, independent audio preferences,
+and sticky controls during mobile scrolling. See `docs/qa-ui-refinements-worker/`
+and `docs/qa-ui-refinements-deployed/`; the original Node checkpoint remains in
+`docs/qa-ui-refinements/`. Public assets match the verified build byte for byte.
+Physical devices, human listening quality and screen-reader review remain open.
+Later delivery commits record documentation/evidence only.
+
 ## Delivered batch playtest
 
 Issue #15 owns branch `feat/batch-exposure-audio`. Local verification passed

@@ -15,11 +15,13 @@ force-push or delete `main`; do not bypass these rules as an administrator
 or require an unavailable human reviewer in this solo project. Verify effective
 rules at delivery; [the Git workflow](git-workflow.md) owns authority and cleanup.
 
-On October 4, 2026, GitHub reported `main` as unprotected and returned a plan
-restriction for branch-protection/ruleset APIs. These delivery requirements
-remain repository policy; they are not a claim of platform enforcement. Changing
-the account plan or private visibility requires separate authority. Do not
-present older protection evidence as current settings.
+Earlier on October 4, 2026, GitHub reported `main` as unprotected and restricted
+branch-protection/ruleset APIs. During the compact-reveal delivery later that day,
+the APIs reported active protection: both required checks, strict up-to-date
+branches and administrator enforcement, with force pushes/deletion disabled and
+no mandatory human review. These values were read, not changed by that delivery.
+Verify them again for future work; older evidence is not current settings.
+Changing the account plan or private visibility requires separate authority.
 
 The existing private CI callers pin `spencer-life/github-workflows` revision
 `d57e457e327c7bae7d36adda3ecaa27fe9e6cab2`. Actions are SHA-pinned and checkout does
