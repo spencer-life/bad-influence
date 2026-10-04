@@ -1,5 +1,5 @@
 import { createDemo } from './demo.js';
-import { animateLock, animatePhase, resetMotion } from './motion.js';
+import { animateHome, animateLock, animatePhase, resetMotion, stopMotion } from './motion.js';
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const randomId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -161,7 +161,7 @@ function play(){
   let controls;
   if(isDisplay)controls=choices('The four possibilities',true);
   else if(locked)controls=`<section class="waiting"><p class="overline">Locked. No take-backs.</p><div class="waiting-hero">${mascotArt('peek','lock-devil')}<div><h2>${prediction?'Confidence recorded.':'Your answer is in.'}</h2><p class="muted">${prediction?'Waiting for the other predictions.':'Waiting for everyone to answer.'}</p></div></div><div class="own-answer">${prediction?`You predicted <strong>${esc(view.question.options[s.prediction.option])}</strong> · ${s.prediction.stake} points.`:`You chose <strong>${esc(view.question.options[s.ownAnswer])}</strong>.`}</div></section>`;
-  else controls=`${choices(prediction?`What did ${target} choose?`:'Your honest answer')}${prediction?`<fieldset class="stakes" aria-describedby="stake-help"><legend>How sure are you?</legend><div class="stakes-row">${[[10,'A hunch'],[25,'Pretty sure'],[50,'I know them']].map(([n,label])=>`<label class="stake"><input id="stake-${n}" type="radio" name="stake" value="${n}" ${stake===n?'checked':''}><strong>${n}</strong><small>${label}</small></label>`).join('')}</div><p class="fine" id="stake-help">Right: +${stake}. Wrong: −${stake}. No real money.</p></fieldset>`:''}<div class="lock-bar"><button class="primary" id="lock-choice" ${pending?'disabled':''}>${pending?'Locking…':prediction?'Lock prediction':'Lock my answer'}</button><span class="fine">${prediction?'A guess with consequences.':'No one sees this yet.'}</span></div>`;
+  else controls=`${choices(prediction?`What did ${target} choose?`:'Your honest answer')}${prediction?`<fieldset class="stakes" aria-describedby="stake-help"><legend>How sure are you?</legend><div class="stakes-row">${[[10,'A hunch'],[25,'Pretty sure'],[50,'I know them']].map(([n,label])=>`<label class="stake"><input id="stake-${n}" type="radio" name="stake" value="${n}" ${stake===n?'checked':''}><strong>${n}</strong><small>${label}</small></label>`).join('')}</div><p class="fine" id="stake-help">Right: +${stake}. Wrong: −${stake}. No real money.</p></fieldset>`:''}<div class="lock-bar"><button class="primary" id="lock-choice">${prediction?'Lock prediction':'Lock my answer'}</button><span class="fine">${prediction?'A guess with consequences.':'No one sees this yet.'}</span></div>`;
   const pose=prediction?'peek':'jump';
   return `${gameTop()}<div class="game-grid"><section class="question-side"><p class="overline">${esc(view.question.category)}</p><h1 id="stage-title" tabindex="-1">${esc(view.question.text)}</h1><p class="question-help">${esc(helper)}</p>${prediction && !isDisplay?`<p class="own-answer">Your answer: <strong>${esc(view.question.options[s.ownAnswer])}</strong></p>`:''}${!isDisplay?'<button class="text-button" id="skip-prompt">Skip this prompt · no penalty</button>':''}<div class="phase-aside">${mascotArt(pose,'phase-devil')}<span>${view.phase==='answer'?'Start with what you would really do.':prediction?'Now, what would they do?':'Finding out together is the fun part.'}</span></div></section><section class="choice-stage">${controls}</section></div>${scoreStrip()}`;
 }
@@ -169,7 +169,7 @@ function revealScreen(){
   const isDisplay=view.role==='display';
   let head=view.skipped?'Some things can stay a mystery.':view.results.every(r=>r.correct)?'You know too much.':view.results.every(r=>!r.correct)?'Confident. Incorrect.':'The truth is out.';
   const results=view.skipped?`<section class="waiting"><h2>Prompt skipped.</h2><p>No points changed. No answers were revealed.</p></section>`:`<div class="results">${view.results.map(r=>`<article class="result"><div class="result-head"><h2>${esc(playerName(r.playerId))}${r.playerId===view.selfId?' (you)':''}</h2><span class="delta ${r.correct?'':'negative'}">${r.delta>0?'+':'−'}${Math.abs(r.delta)}</span></div><dl><dt>Predicted ${esc(playerName(r.targetId))} would choose</dt><dd>${esc(view.question.options[r.guess])}</dd><dt>${esc(playerName(r.targetId))} actually chose</dt><dd>${esc(view.question.options[r.actual])}</dd></dl><p class="verdict">${r.correct?'Correct. Try not to be unbearable.':'Wrong. The confidence was impressive, though.'}</p></article>`).join('')}</div>`;
-  return `${gameTop()}<div class="reveal-head"><p class="overline">${esc(view.question.category)}</p><h1 id="stage-title" tabindex="-1">${head}</h1><div class="reveal-peek">${mascotArt('jump','result-devil')}<p class="muted">${esc(view.question.text)}</p></div>${view.notice?`<p class="notice" role="status">${esc(view.notice)}</p>`:''}</div>${results}${isDisplay?'<p class="muted">Waiting for players to continue.</p>':`<button class="primary" id="continue-round" ${view.self.ready||pending?'disabled':''}>${view.self.ready?'Waiting for everyone…':view.roundNumber===view.totalRounds?'See final scores':'Next round'}</button>`}${scoreStrip()}`;
+  return `${gameTop()}<div class="reveal-head"><p class="overline">${esc(view.question.category)}</p><h1 id="stage-title" tabindex="-1">${head}</h1><div class="reveal-peek">${mascotArt('jump','result-devil')}<p class="muted">${esc(view.question.text)}</p></div>${view.notice?`<p class="notice" role="status">${esc(view.notice)}</p>`:''}</div>${results}${isDisplay?'<p class="muted">Waiting for players to continue.</p>':`<button class="primary" id="continue-round" ${view.self.ready?'disabled':''}>${view.self.ready?'Waiting for everyone…':view.roundNumber===view.totalRounds?'See final scores':'Next round'}</button>`}${scoreStrip()}`;
 }
 function summaryScreen(){
   const sorted=[...view.players].sort((a,b)=>b.score-a.score);const top=sorted.filter(p=>p.score===sorted[0].score);
@@ -192,6 +192,24 @@ function updateTimer(){
   timerHandle=setTimeout(updateTimer,Math.min(1000,remaining%1000 || 1000));
 }
 function syncTimer(){cancelTimer();updateTimer();}
+function syncPendingControls(){
+  const lock=$('lock-choice');
+  if(lock){
+    lock.disabled=pending||locallyExpired();
+    lock.textContent=pending?'Locking…':view?.phase==='predict'?'Lock prediction':'Lock my answer';
+  }
+  const continueRound=$('continue-round');
+  if(continueRound){
+    continueRound.disabled=Boolean(pending||view?.self.ready);
+    continueRound.textContent=pending&&!view?.self.ready?'Saving…':view?.self.ready?'Waiting for everyone…':view?.roundNumber===view?.totalRounds?'See final scores':'Next round';
+  }
+  const start=$('start-game');
+  if(start){start.disabled=pending;start.textContent=pending?'Starting…':'Start the game';}
+  const skip=$('skip-prompt');
+  if(skip)skip.disabled=pending||locallyExpired();
+  const accept=$('accept-tone');
+  if(accept)accept.disabled=pending;
+}
 function render(focusHeading=false,allowLockFeedback=false) {
   const activeId=document.activeElement?.id;
   displayHeader();$('main').className=view?.role==='display'?'display-mode':'';
@@ -199,13 +217,16 @@ function render(focusHeading=false,allowLockFeedback=false) {
   const changed=markup!==mainMarkup;
   if(changed){
     const hadWaiting=Boolean($('main').querySelector('.waiting'));
+    stopMotion();
     $('main').innerHTML=markup;mainMarkup=markup;bind();
+    animateHome($('main'));
     if(allowLockFeedback && !focusHeading && !hadWaiting && $('main').querySelector('.waiting'))animateLock($('main'),lastStage);
     $('back-home')?.addEventListener('click',()=>{fatalMessage='';mainMarkup='';render(true);});
   }
   if(focusHeading){window.scrollTo({top:0,left:0,behavior:'instant'});animatePhase($('main'),lastStage);const h=$('stage-title');if(h)requestAnimationFrame(()=>h.focus({preventScroll:true}));}
   else if(activeId)$(activeId)?.focus({preventScroll:true});
   syncTimer();
+  syncPendingControls();
 }
 function captureDraft(){draft.name=$('player-name')?.value || draft.name;draft.code=$('room-code')?.value || draft.code;draft.pack=$('pack')?.value || draft.pack;draft.rounds=Number($('rounds')?.value || draft.rounds);draft.phaseSeconds=Number($('phase-seconds')?.value ?? draft.phaseSeconds);}
 function bind() {

@@ -231,17 +231,6 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
   .question-side{padding:19px 17px 13px}
   .mini-player{min-width:100%}
 }
-@media(prefers-reduced-motion:reduce){
-  .home-mascot-line .hero-devil{animation:none!important}
-}
-@keyframes mascot-double-hop{
-  0%,100%{transform:translateY(0)}
-  22%{transform:translateY(-12px)}
-  43%{transform:translateY(1px)}
-  65%{transform:translateY(-6px)}
-  84%{transform:translateY(0)}
-}
-.home-mascot-line .hero-devil{animation:mascot-double-hop 760ms cubic-bezier(.23,1,.32,1) both}
 .home-mascot-line .hero-devil{width:144px;height:142px}
 .lobby-welcome .lobby-devil{width:154px;height:156px}
 .phase-aside .phase-devil{height:111px;width:108px}
@@ -252,7 +241,6 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
 .waiting-hero .lock-devil img{width:100%;height:100%;object-fit:contain}
 .waiting-hero h2{margin-bottom:8px}
 .waiting-hero .muted{margin:0}
-.home-mascot-line .hero-devil-enter{animation:mascot-double-hop 760ms cubic-bezier(.23,1,.32,1) both}
 @media(max-width:600px){
   .home-mascot-line .hero-devil{width:65px;height:68px}
   .lobby-welcome .lobby-devil{width:88px;height:96px}
@@ -262,4 +250,3 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
   .waiting-hero{gap:11px}
   .waiting-hero .lock-devil{width:78px;height:64px}
 }
-@media(prefers-reduced-motion:reduce){.hero-devil-enter{animation:none!important}}

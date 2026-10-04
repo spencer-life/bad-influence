@@ -34,8 +34,9 @@ or changing points. Reveals wait for everyone to continue at their own pace.
 Screens slide into each new phase. The devil mascot hops and peeks across the
 game, with richer red accents, lock-in feedback and animated results.
 Reduced-motion preferences remove movement and celebration while
-keeping the game readable and playable. All motion uses local CSS and browser
-APIs, with no remote animation scripts. The compact mascot artwork is served
+keeping the game readable and playable. GSAP 3.15.0 timelines coordinate screen slides,
+staggered choices, mascot hops and reveals; CSS handles simple control feedback.
+The pinned GSAP core is served locally, with no remote animation scripts. The compact mascot artwork is served
 locally and included in the offline demo and app-shell cache.
 
 Rooms expire after two hours without a game change, or twelve hours from
@@ -61,7 +62,7 @@ Local development does not write production rooms. Stop the preview before a
 clean asset rebuild or CI run, and restart it afterward; the local Wrangler
 asset watcher can retain stale paths when `dist/` is replaced.
 
-`node server.mjs` still runs the inherited dependency-free, in-memory reference
+`node server.mjs` still runs the inherited in-memory reference
 server. It is useful for engine/API development; its rooms disappear on restart.
 Deploy the Worker, rather than uploading the static assets alone.
 

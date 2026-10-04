@@ -21,6 +21,10 @@ function browser(who, ...args) {
     // agent-browser computes pointer clicks at the viewport center. A partly
     // clipped button can therefore report success without receiving the click.
     if (['click', 'check'].includes(args[0]) && args[1]) {
+      execFileSync('agent-browser', ['--session', session, 'wait', '--fn',
+        "document.getAnimations().every(a=>a.playState!=='running') && (!globalThis.gsap || !gsap.globalTimeline.getChildren(true,true,true).some(a=>a.isActive()))"], {
+        encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'],
+      });
       execFileSync('agent-browser', ['--session', session, 'scrollintoview', args[1]], {
         encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'],
       });

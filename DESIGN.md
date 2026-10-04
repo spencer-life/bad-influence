@@ -6,7 +6,7 @@ A grown-up tabletop party game on a screen: clear type, warm paper, generous che
 
 ## Current proposal
 
-Warm off-white background, charcoal text, burgundy, cherry and coral emphasis. The original generated devil holds a pitchfork by default, hops into phases, and peeks from waiting panels. Artwork is local, transparent WebP, decorative and excluded from accessibility announcements. No remote fonts or heavy animation dependencies. Containers serve joining, waiting and reveal results; answer options have substantial boundaries.
+Warm off-white background, charcoal text, burgundy, cherry and coral emphasis. The original generated devil holds a pitchfork by default, hops into phases, and peeks from waiting panels. Artwork is local, transparent WebP, decorative and excluded from accessibility announcements. No remote fonts. The sole browser animation dependency is the locally served GSAP core. Containers serve joining, waiting and reveal results; answer options have substantial boundaries.
 
 The invitation headline now uses Georgia with system serif fallbacks, giving the home screen a tabletop/editorial voice without downloading fonts. Game prompts and controls retain Arial / Helvetica / system sans-serif for compact legibility. This remains a design proposal for human playtesting.
 
@@ -16,8 +16,8 @@ The desktop play screen uses two columns: prompt/context on the left, answer or 
 
 Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Do not add sound until there is a mute control and desktop-only games avoid duplicated audio.
 
-Motion marks a real change: horizontal screen entrances, staggered choices,
-mascot hops and peeks, acknowledged lock-in feedback, scored reveal cards and
+GSAP timelines mark a real change: horizontal screen entrances, staggered choices,
+mascot crouches, hops, landing bounces and peeks, acknowledged lock-in feedback, scored reveal cards and
 a brief final-score celebration.
 Use transform/opacity, short ease-out transitions and immediate access to
 controls. Do not replay entrances on presence changes, repeated snapshots or
@@ -34,7 +34,7 @@ Do not announce the clock every second or pulse/flashing-animate urgency.
 
 Native GPT Pages were not accessible through the exposed connectors. Do not claim to have read the user's current Pages. Relevant saved Library copies were found: `07-DESIGN-QUALITY-GUARDRAILS.md`, `08-TYPOGRAPHY-GUIDE.md`, and Web Design Lab routing material. They prioritize hierarchy before decoration, product-specific layout, restrained font counts and live rendered evidence. These copies may be older than the user's Pages.
 
-The current official `vercel-labs/agent-skills` Web Design Guidelines skill and its `vercel-labs/web-interface-guidelines` source were read. The useful guidance here concerns semantics, focus, input labels, responsive content, reduced motion and lightweight rendering. Vercel's React-specific recommendations are not a reason to introduce React into this dependency-free starter.
+The current official `vercel-labs/agent-skills` Web Design Guidelines skill and its `vercel-labs/web-interface-guidelines` source were read. The useful guidance here concerns semantics, focus, input labels, responsive content, reduced motion and lightweight rendering. Vercel's React-specific recommendations are not a reason to introduce React into this vanilla-JavaScript game.
 
 ## Review before calling this finished
 

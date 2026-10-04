@@ -24,8 +24,11 @@ Rooms optionally use 30/60 seconds per answer and prediction phase; the default
 is untimed. `phaseDeadline` is persisted and the alarm schedules the earliest
 phase, host-grace or room-expiry deadline. Timeout voids a round privately
 without scoring. Accepted command retries stay acknowledged across expiry.
-Native CSS/WAAPI motion runs once per real phase or locked-choice transition,
-with live reduced-motion cancellation. Countdown updates avoid full rendering.
+The GSAP motion upgrade is tracked in issue #11. Locally served GSAP 3.15.0
+timelines run once per real phase or locked-choice transition,
+with scoped cleanup and live reduced-motion cancellation. CSS handles simple
+control feedback. Countdown updates avoid full rendering. See
+`docs/motion-implementation.md` for skills, dependency and preview instructions.
 
 The design keeps warm paper and charcoal with richer cherry, burgundy and coral,
 plus the user-approved cartoon devil. Three transparent local WebP poses cover
