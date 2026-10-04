@@ -15,8 +15,11 @@ Open [Bad Influence](https://bad-influence.spencer-8ec.workers.dev).
 
 Create a room, send its invite link or six-character code to your partner,
 and both accept the chosen tone. The creator also plays and starts the game.
-Choose Mild, After hours, or Couples and four, eight, or twelve rounds. Each
-round has a private answer, a prediction with 10/25/50 points, and a reveal.
+Choose Mild, After hours, or Couples and five, ten, or fifteen questions.
+Answer five questions privately, then predict the other person's five answers
+with 10/25/50 points behind each guess. Once everyone is finished, a dramatic
+interlude starts an automatic reveal, one prediction every eight seconds.
+Anyone can pause it to read; all published results can be reviewed at the end.
 Anyone can skip a prompt without penalty. There are no accounts or real wagers.
 
 The deck contains 90 questions: 30 written for each tone. Mild draws from 30,
@@ -26,10 +29,16 @@ decisions, communication and relationships. Four different responses make
 each reveal a comparison of what you expected and what they actually chose.
 See the [question review](docs/question-batch-review.md) for editorial changes.
 
-Choose Untimed (the default), 30 seconds, or 60 seconds for each answer and
-prediction phase. Everyone sees the same room deadline, including after a
-refresh. When time runs out, the round skips without exposing private answers
-or changing points. Reveals wait for everyone to continue at their own pace.
+Choose Untimed (the default), or a 30/60-second budget per question, pooled into
+a shared 2:30/5:00 clock for each batch phase. Everyone sees the same deadline,
+including after a refresh. Expiry skips incomplete questions privately without
+changing points; completed questions still play. Existing rooms keep their
+original classic rules.
+
+Music plays during answering and guessing, with tension and verdict sounds
+during exposure. Music and Sound buttons independently mute each computer and
+remember its preferences. Browsers require a click before audio can play;
+hidden tabs go silent. No phone or shared speaker is required.
 
 Screens slide into each new phase. The devil mascot hops and peeks across the
 game, with richer red accents, lock-in feedback and animated results.
@@ -82,9 +91,9 @@ privacy, concurrent actions, persistence failure handling and asset build.
 The runtime test completes a match through abrupt workerd process restarts,
 then restores a running countdown and observes its alarm over SSE without
 polling, using actual local SQLite storage. The browser test uses two independent
-agent-browser sessions to play all four rounds and compare exact final scores,
+agent-browser sessions to play a complete five-question batch and compare exact final scores,
 plus refresh, keyboard, mobile reflow and read-only display checks.
-The motion suite checks timed multiplayer, expiry privacy, countdown reloads,
+The motion suite retains classic-room compatibility checks for timed multiplayer, expiry privacy, countdown reloads,
 animation interruption, reduced motion and narrow layouts.
 
 See [QA evidence](docs/QA.md) for tested environments and remaining limits.

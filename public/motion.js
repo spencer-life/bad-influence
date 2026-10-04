@@ -74,6 +74,7 @@ function buildScreenEntrance(gsap, root, finish) {
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
   const finalScreen = root.querySelector('.summary');
   const question = root.querySelector('.question-side');
+  const exposure = root.querySelector('.exposure-curtain');
 
   // Keep the established 290ms screen travel so question changes feel spatial
   // without holding up the first useful controls.
@@ -144,6 +145,18 @@ function buildScreenEntrance(gsap, root, finish) {
     }
   }
 
+  const spotlight = root.querySelector('.spotlight-result');
+  if (spotlight) {
+    tl.addLabel('spotlight', 'screen+=0.04')
+      .from(spotlight, { y: 9, opacity: 0, duration: 0.22, ease: 'power3.out', clearProps: clearMotion() }, 'spotlight');
+    const delta = spotlight.querySelector('.delta');
+    if (delta) tl.from(delta, { scale: 0.94, opacity: 0, duration: 0.2, ease: 'back.out(1.5)', clearProps: clearMotion() }, 'spotlight+=0.07');
+  }
+  if (exposure) {
+    const curtain = exposure.querySelectorAll('.overline, h1, .exposure-question, .exposure-footer');
+    if (curtain.length) tl.from(curtain, { y: 10, opacity: 0, duration: 0.22, stagger: 0.055, ease: 'power3.out', clearProps: clearMotion() }, 'screen+=0.03');
+  }
+
   if (finalScreen) {
     const rows = finalScreen.querySelectorAll('.standings tbody tr');
     if (rows.length) {
@@ -162,7 +175,7 @@ function buildScreenEntrance(gsap, root, finish) {
     }
   }
 
-  const mascot = root.querySelector('.phase-devil, .lobby-devil, .result-devil, .final-devil');
+  const mascot = root.querySelector('.exposure-devil, .phase-devil, .lobby-devil, .result-devil, .final-devil');
   addMascotHop(tl, mascot, 'mascot', 'screen+=0.04');
 }
 

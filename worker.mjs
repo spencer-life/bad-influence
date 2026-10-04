@@ -130,7 +130,9 @@ async function handleAsset(request, env, url) {
 
 const validRoom = room => room && room.schema === 1 && CODE.test(room.code) && Number.isInteger(room.revision) &&
   Array.isArray(room.players) && Array.isArray(room.displays) && typeof room.createdAt === 'number' && typeof room.updatedAt === 'number' &&
-  ['lobby', 'answer', 'predict', 'reveal', 'finished'].includes(room.phase) && room.players.length <= 8 && room.displays.length <= 8;
+  [undefined, 'classic', 'batch'].includes(room.flow) &&
+  ['lobby', 'answer', 'predict', 'reveal', 'finished', ...(room.flow === 'batch' ? ['exposure'] : [])].includes(room.phase) &&
+  room.players.length <= 8 && room.displays.length <= 8;
 
 export class Room {
   constructor(state, env) {
@@ -161,7 +163,14 @@ export class Room {
   async save(next) {
     if (!validRoom(next)) throw new Error('Room schema validation failed.');
     await this.scheduleAlarm(next);
-    await this.state.storage.put('room', next);
+    try {
+      await this.state.storage.put('room', next);
+    } catch (error) {
+      // In particular, a failed pause must not remove the current reveal's
+      // deadline. Keep the last committed room and its wake-up together.
+      await this.scheduleAlarm(this.room);
+      throw error;
+    }
     this.room = next;
   }
 

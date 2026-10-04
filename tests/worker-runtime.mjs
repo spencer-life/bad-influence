@@ -49,6 +49,37 @@ const state = session => api(`/api/rooms/${session.code}/state`, undefined, sess
 const action = (session, payload) => api(`/api/rooms/${session.code}/actions`, payload, session);
 const command = (type, extra = {}) => ({ id: crypto.randomUUID(), type, ...extra });
 
+async function alarmPush(session, predicate, trigger) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  const events = await fetch(`${base}/api/rooms/${session.code}/events`, {
+    headers: { Authorization: `Bearer ${session.token}` }, signal: controller.signal,
+  });
+  assert.ok(events.ok);
+  const reader = events.body.getReader(), decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    await trigger();
+    while (true) {
+      const {value, done} = await reader.read();
+      assert.ok(!done, 'Reveal stream must stay open until its alarm fires');
+      buffer += decoder.decode(value, {stream: true});
+      let end;
+      while ((end = buffer.indexOf('\n\n')) !== -1) {
+        const block = buffer.slice(0, end); buffer = buffer.slice(end + 2);
+        const data = block.split('\n').find(line => line.startsWith('data: '));
+        if (data) {
+          const update = JSON.parse(data.slice(6));
+          if (predicate(update)) return update;
+        }
+      }
+    }
+  } finally {
+    clearTimeout(timeout); controller.abort();
+    await reader.cancel().catch(() => {}); reader.releaseLock();
+  }
+}
+
 try {
   await start();
   const a = await api('/api/rooms', { name: 'Runtime A', pack: 'mild', rounds: 4 });
@@ -148,6 +179,62 @@ try {
   assert.equal(expired.phaseDeadline, null);
   assert.deepEqual(expired.players.map(p => [p.score, p.hits, p.attempts]), [[100, 0, 0], [100, 0, 0]]);
   console.log('PASS persisted countdown survives abrupt runtime restart; the real alarm pushes a private no-penalty timeout without polling');
+
+  const batchA = await api('/api/rooms', {name: 'Batch A', pack: 'mild', flow: 'batch', rounds: 5});
+  const batchB = await api(`/api/rooms/${batchA.code}/join`, {name: 'Batch B'});
+  const batchDisplay = await api(`/api/rooms/${batchA.code}/display`, {});
+  await Promise.all([action(batchA, command('accept', {accepted:true})), action(batchB, command('accept', {accepted:true}))]);
+  await action(batchA, command('start'));
+  const firstCard = await state(batchA);
+  const firstAnswer = command('answer', {roundId:firstCard.roundId, option:0});
+  await action(batchA, firstAnswer);
+  await stop(); await start();
+  const restoredBatch = await state(batchA);
+  assert.equal(restoredBatch.answeredCount, 1);
+  assert.notEqual(restoredBatch.roundId, firstCard.roundId);
+  assert.equal((await state(batchB)).roundId, firstCard.roundId);
+  assert.equal((await state(batchDisplay)).answers, null);
+  await action(batchA, firstAnswer);
+  assert.equal((await state(batchA)).revision, restoredBatch.revision);
+  console.log('PASS SQLite restart restores independent batch cursors and accepted private-answer retries');
+  for (const seat of [batchA,batchB]) {
+    let next = await state(seat);
+    while (next.phase === 'answer' && !next.self.done) {
+      await action(seat, command('answer', {roundId:next.roundId, option:seat===batchA?0:2}));
+      next = await state(seat);
+    }
+  }
+  for (const seat of [batchA,batchB]) {
+    let next = await state(seat);
+    while (next.phase === 'predict' && !next.self.done) {
+      await action(seat, command('predict', {roundId:next.roundId, option:seat===batchA?2:1, stake:25}));
+      next = await state(seat);
+    }
+  }
+  const exposure = await state(batchA);
+  assert.equal(exposure.phase, 'exposure');
+  await action(batchA, command('pause', {batchId:exposure.batchId, revealStepId:exposure.revealStepId}));
+  await stop(); await start();
+  const pausedExposure = await state(batchB);
+  assert.equal(pausedExposure.phase, 'exposure');
+  assert.equal(pausedExposure.paused, true);
+  assert.equal(pausedExposure.phaseDeadline, null);
+  assert.deepEqual(pausedExposure.players.map(p=>p.score), [100,100]);
+  const firstResult = await alarmPush(batchDisplay, v=>v.phase==='reveal' && v.results?.length===1,
+    () => action(batchB, command('resume', {batchId:pausedExposure.batchId, revealStepId:pausedExposure.revealStepId})));
+  assert.deepEqual(firstResult.players.map(p=>p.score), [125,100]);
+  assert.deepEqual(Object.keys(firstResult.answers), [batchB.playerId]);
+  await action(batchA, command('pause', {batchId:firstResult.batchId, revealStepId:firstResult.revealStepId}));
+  await stop(); await start();
+  const pausedResult = await state(batchB);
+  assert.equal(pausedResult.revealStepId, firstResult.revealStepId);
+  assert.equal(pausedResult.paused, true);
+  assert.deepEqual(pausedResult.players.map(p=>p.score), [125,100]);
+  const secondResult = await alarmPush(batchDisplay, v=>v.phase==='reveal' && v.results?.length===2,
+    () => action(batchB, command('resume', {batchId:pausedResult.batchId, revealStepId:pausedResult.revealStepId})));
+  assert.deepEqual(secondResult.players.map(p=>p.score), [125,75]);
+  assert.equal(secondResult.history.length, 1);
+  console.log('PASS SQLite restart preserves paused exposure/reveal position and partial scores; actual alarms publish one result at a time without polling');
 } finally {
   await stop();
   await rm(storage, { recursive: true, force: true });

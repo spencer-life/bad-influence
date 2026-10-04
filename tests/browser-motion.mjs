@@ -159,7 +159,7 @@ function addReport(result, failure, diagnostics = []) {
     '# Timed multiplayer and motion browser verification', '',
     `Target: <${base}>`, `Date: ${new Date().toISOString()}`,
     'Tool: agent-browser CLI with two separately named Chromium sessions; no Playwright.',
-    `Tested code state: working tree at execution time. Target type: ${process.env.QA_TARGET_LABEL || process.env.TARGET_KIND || base}.`, '',
+    `Tested code state: working tree at execution time. Target type: ${process.env.QA_TARGET_LABEL || process.env.TARGET_KIND || `<${base}>`}.`, '',
     '## Result', '', ...(result === 'PASS' ? log.map(item => `- ${item}`) : ['FAIL', ...log.map(item => `- ${item}`)]), '',
     ...(failure ? [`Failure:\n\n\`\`\`\n${failure}\n\`\`\``] : []),
     ...(diagnostics.length ? ['', 'Browser state at failure:', '```json', JSON.stringify(diagnostics, null, 2), '```'] : []),
@@ -210,11 +210,19 @@ try {
   // prefers-reduced-motion from before the page loads.
   browser('a', 'reload');
   browser('a', 'wait', '#entry-form');
-  browser('a', 'select', '#pack', 'mild');
-  browser('a', 'select', '#rounds', '4');
-  browser('a', 'select', '#phase-seconds', '30');
-  browser('a', 'fill', '#player-name', 'Avery');
-  browser('a', 'click', '#enter-room');
+  // Persisted classic rooms keep their original four-round UI and timers.
+  // New UI rooms use five-question batches, so create this compatibility
+  // fixture through the still-supported classic API rather than the new form.
+  evaluate('a', `(async () => {
+    const response = await fetch('/api/rooms', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: 'Avery', pack: 'mild', rounds: 4, phaseSeconds: 30, flow: 'classic'})
+    });
+    if (!response.ok) throw new Error('Classic room fixture creation failed');
+    const seat = await response.json();
+    localStorage.setItem('bad-influence:player:' + seat.code, JSON.stringify(seat));
+    location.href = '?room=' + seat.code;
+  })()`);
   waitFor('a', `document.querySelector('#start-game')`, 'timed host lobby');
   const code = jsonEval('a', `document.querySelector('.join-code').textContent.trim()`);
   assert.match(code, /^[A-Z2-9]{6}$/);

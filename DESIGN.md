@@ -14,7 +14,7 @@ The desktop play screen uses two columns: prompt/context on the left, answer or 
 
 ## Interaction commitments
 
-Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Do not add sound until there is a mute control and desktop-only games avoid duplicated audio.
+Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Music and sound effects have separate visible per-device mute controls. Audio starts after a gesture, goes silent in hidden tabs and never carries information absent from the screen.
 
 GSAP timelines mark a real change: horizontal screen entrances, staggered choices,
 mascot crouches, hops, landing bounces and peeks, acknowledged lock-in feedback, scored reveal cards and
@@ -24,13 +24,29 @@ controls. Do not replay entrances on presence changes, repeated snapshots or
 selection updates. Cancel stale effects when the phase changes, and respect
 reduced motion at load and when the preference changes.
 
-Pace is a room choice: untimed by default, or 30/60 seconds per answer and
-prediction phase. Deadlines belong to the server and survive reloads; the
+Players answer five private questions before predicting five choices. Progress
+shows each player's batch counts. A bold red exposure screen gives the approved
+devil a finite entrance; timed reveals call out one person's guess at a time.
+Keep the prompt and actual choice readable, with a room-wide pause/resume control
+and a permanent results review at the end.
+
+Answering pace is a room choice: untimed by default, or pooled 30/60-second
+budgets per question. Deadlines belong to the server and survive reloads; the
 client renders elapsed time without re-rendering the whole screen. Expiry skips
-privately without scoring. Reveals and final standings remain unhurried.
+incomplete questions privately without scoring. Reveals advance every eight
+seconds but can be paused; final standings have no timer.
 Do not announce the clock every second or pulse/flashing-animate urgency.
 
 ## Evidence actually consulted
+
+The batch-flow extension has editable [private answer](https://www.figma.com/design/wKXiUX67nZYgJgAPR3MaXu?node-id=5-2)
+and [exposure/reveal](https://www.figma.com/design/wKXiUX67nZYgJgAPR3MaXu?node-id=5-57)
+reference frames. These cover only the new states and retain the existing
+identity. Figma had no Arial/Georgia families available, so its canvas uses
+documented Noto stand-ins; the app retains its original CSS font stacks. The
+approved WebPs uploaded as editable image fills, but Figma's screenshot renderer
+omitted those fills. Browser checks verify the actual local artwork. The Figma
+frames are layout references; GSAP motion is authored in the app.
 
 Native GPT Pages were not accessible through the exposed connectors. Do not claim to have read the user's current Pages. Relevant saved Library copies were found: `07-DESIGN-QUALITY-GUARDRAILS.md`, `08-TYPOGRAPHY-GUIDE.md`, and Web Design Lab routing material. They prioritize hierarchy before decoration, product-specific layout, restrained font counts and live rendered evidence. These copies may be older than the user's Pages.
 
