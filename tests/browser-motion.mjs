@@ -254,6 +254,7 @@ try {
   waitFor('a', `document.querySelector('#lock-choice')`, 'timed question for A');
   waitFor('b', `document.querySelector('#lock-choice')`, 'timed question for B');
   check(jsonEval('a', `document.activeElement?.id === 'stage-title'`), 'phase entry moves keyboard focus to its heading');
+  check(jsonEval('a', `/final when locked: no undo/i.test(document.querySelector('.lock-bar .fine')?.innerText||'')&&/private until the reveal/i.test(document.querySelector('.lock-bar .fine')?.innerText||'')`), 'classic answer phase explains that locking is final and private until reveal');
   const timerA = remainingSeconds('a');
   const timerB = remainingSeconds('b');
   check(Number.isInteger(timerA) && Number.isInteger(timerB), `both sessions render an accessible countdown (${timerA}, ${timerB})`);
@@ -366,6 +367,8 @@ try {
       clickControl('b', '#lock-choice');
       waitFor('a', `document.querySelector('input[name=stake]')`, 'timed prediction phase');
       waitFor('b', `document.querySelector('input[name=stake]')`, 'timed prediction phase for B');
+      const classicPredictionHelp=jsonEval('a', `document.querySelector('.lock-bar .fine')?.innerText||''`);
+      check(classicPredictionHelp.includes('Final when locked: no undo.')&&classicPredictionHelp.includes('Right +25, wrong −25 points.'), `classic prediction phase explains the final lock and point risk (${JSON.stringify(classicPredictionHelp)})`);
       const predictA = remainingSeconds('a');
       const predictB = remainingSeconds('b');
       check(Math.abs(predictA - predictB) <= 1 && predictA >= 25, `answer-to-prediction transition starts a shared fresh countdown (${predictA}s, ${predictB}s)`);

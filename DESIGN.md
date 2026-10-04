@@ -14,9 +14,10 @@ The desktop play screen uses two columns: prompt/context on the left, answer or 
 
 ## Interaction commitments
 
-Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Music and sound effects have separate visible per-device mute controls. Before gesture unlock, selected preferences read “Ready” beside one “Enable sound” action; they read “On” after unlock. Audio goes silent in hidden tabs and never carries information absent from the screen.
+Use native buttons, labels, radio groups, forms and tables. Keep keyboard focus obvious, allow zoom, wrap real text, preserve radio navigation and support reduced motion. Show connection state and locked-answer state in words. Never communicate correctness with color alone. Music and sound effects have separate visible per-device mute controls. Before gesture unlock, selected preferences read “Ready” beside one “Enable sound” action; they read “On” after unlock. A visible hint explains that sound is optional and how to activate it; the
+controls form a named group. Audio goes silent in hidden tabs and never carries information absent from the screen.
 
-GSAP timelines mark a real change: horizontal screen entrances, staggered choices,
+GSAP timelines mark a real change: horizontal question entrances, staggered choices,
 mascot crouches, hops, landing bounces and peeks, acknowledged lock-in feedback, scored reveal cards and
 a brief final-score celebration.
 Use transform/opacity, short ease-out transitions and immediate access to
@@ -25,11 +26,16 @@ selection updates. Cancel stale effects when the phase changes, and respect
 reduced motion at load and when the preference changes.
 
 Players answer five private questions before predicting five choices. Progress
-shows each player's batch counts. A bold red exposure screen gives the approved
+shows each player's batch counts. A bold red exposure screen stages its two headline lines and gives the approved
 devil a finite entrance; timed reveals call out one person's guess at a time.
+Prediction, truth, points and reaction arrive in order while the playback toolbar
+stays stationary. The finale uses its own short entrance.
 Keep the prompt and actual choice readable. Reveal playback sits above the result
 in a sticky toolbar, keeping pause/resume and the countdown available while
-scrolling. Compact mobile spacing preserves readable choices and touch targets;
+scrolling. A compact mobile intro leads directly to the entry form. The phase tracker
+wraps into its own row with readable labels at narrow widths. Pre-game copy
+explains confidence stakes; lock controls state that submitted choices are final.
+Compact mobile spacing preserves readable choices and touch targets;
 final results remain available for review. Reaction copy uses confidence stakes
 and earlier published verdicts, never information from an upcoming result.
 

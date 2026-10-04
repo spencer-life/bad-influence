@@ -53,7 +53,7 @@ function runInContext(root, build) {
 }
 
 function clearMotion() {
-  return 'transform,opacity,visibility';
+  return 'transform,opacity,visibility,clipPath';
 }
 
 function addMascotHop(timeline, mascot, label = 'mascot', position = label) {
@@ -70,11 +70,98 @@ function addMascotHop(timeline, mascot, label = 'mascot', position = label) {
   timeline.to(mascot, { y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.15, ease: 'back.out(1.35)', clearProps: clearMotion() }, `${label}+=0.52`);
 }
 
-function buildScreenEntrance(gsap, root, finish) {
+function buildExposureEntrance(gsap, panel, finish) {
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
-  const finalScreen = root.querySelector('.summary');
-  const question = root.querySelector('.question-side');
+  const lines = panel.querySelectorAll('.exposure-line');
+  const headline = lines.length ? lines : panel.querySelector('h1');
+  // The sealed-to-exposed moment gets its own short curtain reveal. Playback
+  // controls live outside this panel and never move or wait for the sequence.
+  tl.addLabel('curtain')
+    .from(panel, { opacity: 0, duration: 0.18, clearProps: 'opacity' }, 'curtain');
+  tl.addLabel('challenge', 'curtain+=0.08')
+    .from(headline, {
+      yPercent: 16, clipPath: 'inset(0 0 100% 0)', opacity: 0,
+      duration: 0.3, stagger: 0.14, clearProps: clearMotion()
+    }, 'challenge');
+  const context = panel.querySelectorAll('.overline, .exposure-question, .exposure-footer');
+  tl.from(context, { y: 6, opacity: 0, duration: 0.2, stagger: 0.06, clearProps: clearMotion() }, 'challenge+=0.34');
+  addMascotHop(tl, panel.querySelector('.exposure-devil'), 'mascot', 'challenge+=0.4');
+}
+
+function buildVerdictEntrance(gsap, panel, finish) {
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
+  const comparison = panel.querySelectorAll('.guess-versus > div');
+  // Stage one published result, rather than sliding the entire main surface
+  // (and its sticky pause button) every eight seconds.
+  tl.addLabel('verdict')
+    .from(panel, { opacity: 0, duration: 0.15, clearProps: 'opacity' }, 'verdict');
+  tl.from(panel.querySelectorAll('.reveal-kicker, .reveal-question-row'), {
+    y: 5, opacity: 0, duration: 0.18, stagger: 0.035, clearProps: clearMotion()
+  }, 'verdict');
+  tl.from(panel.querySelector('#stage-title'), {
+    y: 8, opacity: 0, duration: 0.24, clearProps: clearMotion()
+  }, 'verdict+=0.06');
+  tl.from(panel.querySelectorAll('.spotlight-player .avatar, .spotlight-player > strong'), {
+    y: 4, opacity: 0, duration: 0.16, stagger: 0.03, clearProps: clearMotion()
+  }, 'verdict+=0.1');
+  tl.addLabel('prediction', 'verdict+=0.16');
+  if (comparison[0]) tl.from(comparison[0], {
+    y: 6, opacity: 0, duration: 0.19, clearProps: clearMotion()
+  }, 'prediction');
+  const versus = panel.querySelector('.versus-mark');
+  if (versus) tl.from(versus, { opacity: 0, duration: 0.12, clearProps: 'opacity' }, 'verdict+=0.27');
+  tl.addLabel('truth', 'verdict+=0.3');
+  if (comparison[1]) tl.from(comparison[1], {
+    y: 6, opacity: 0, duration: 0.22, clearProps: clearMotion()
+  }, 'truth');
+  tl.addLabel('consequence', 'verdict+=0.46');
+  const delta = panel.querySelector('.spotlight-result .delta');
+  if (delta) tl.from(delta, {
+    scale: 0.94, opacity: 0, duration: 0.2, ease: 'back.out(1.3)', clearProps: clearMotion()
+  }, 'consequence');
+  const reaction = panel.querySelector('.verdict');
+  if (reaction) tl.from(reaction, {
+    y: 5, opacity: 0, duration: 0.2, clearProps: clearMotion()
+  }, 'consequence+=0.05');
+  addMascotHop(tl, panel.querySelector('.result-devil'), 'mascot', 'verdict+=0.08');
+}
+
+function buildFinaleEntrance(gsap, panel, finish) {
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
+  tl.addLabel('finale')
+    .from(panel, { y: 12, opacity: 0, duration: 0.24, clearProps: clearMotion() }, 'finale');
+  tl.from(panel.querySelector('#stage-title'), {
+    y: 8, opacity: 0, duration: 0.22, clearProps: clearMotion()
+  }, 'finale+=0.06');
+  const rows = panel.querySelectorAll('.standings tbody tr');
+  tl.addLabel('standings', 'finale+=0.18');
+  if (rows.length) tl.from(rows, {
+    y: 6, opacity: 0, duration: 0.2, stagger: 0.04, clearProps: clearMotion()
+  }, 'standings');
+  const mark = panel.querySelector('.finale-mark');
+  if (mark) tl.from(mark, {
+    rotation: -14, scale: 0.94, opacity: 0, duration: 0.24,
+    ease: 'back.out(1.5)', clearProps: clearMotion()
+  }, 'finale+=0.16');
+  addMascotHop(tl, panel.querySelector('.final-devil'), 'mascot', 'finale+=0.08');
+}
+
+function buildScreenEntrance(gsap, root, finish) {
   const exposure = root.querySelector('.exposure-curtain');
+  if (exposure) return buildExposureEntrance(gsap, exposure, finish);
+  const verdict = root.querySelector('.batch-reveal');
+  if (verdict) return buildVerdictEntrance(gsap, verdict, finish);
+  const skipped = root.querySelector('.batch-skipped');
+  if (skipped) {
+    const tl = gsap.timeline({ onComplete: finish });
+    tl.from(skipped, { y: 6, opacity: 0, duration: 0.2, ease: 'power3.out', clearProps: clearMotion() });
+    return;
+  }
+  const finalScreen = root.querySelector('.summary');
+  if (finalScreen) return buildFinaleEntrance(gsap, finalScreen, finish);
+
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
+  const question = root.querySelector('.question-side');
 
   // Keep the established 290ms screen travel so question changes feel spatial
   // without holding up the first useful controls.
@@ -145,37 +232,7 @@ function buildScreenEntrance(gsap, root, finish) {
     }
   }
 
-  const spotlight = root.querySelector('.spotlight-result');
-  if (spotlight) {
-    tl.addLabel('spotlight', 'screen+=0.04')
-      .from(spotlight, { y: 9, opacity: 0, duration: 0.22, ease: 'power3.out', clearProps: clearMotion() }, 'spotlight');
-    const delta = spotlight.querySelector('.delta');
-    if (delta) tl.from(delta, { scale: 0.94, opacity: 0, duration: 0.2, ease: 'back.out(1.5)', clearProps: clearMotion() }, 'spotlight+=0.07');
-  }
-  if (exposure) {
-    const curtain = exposure.querySelectorAll('.overline, h1, .exposure-question, .exposure-footer');
-    if (curtain.length) tl.from(curtain, { y: 10, opacity: 0, duration: 0.22, stagger: 0.055, ease: 'power3.out', clearProps: clearMotion() }, 'screen+=0.03');
-  }
-
-  if (finalScreen) {
-    const rows = finalScreen.querySelectorAll('.standings tbody tr');
-    if (rows.length) {
-      tl.addLabel('standings', 'screen+=0.08')
-        .from(rows, {
-          y: 8, opacity: 0, duration: 0.2, stagger: 0.045,
-          ease: 'power3.out', clearProps: clearMotion()
-        }, 'standings');
-    }
-    const mark = finalScreen.querySelector('.finale-mark');
-    if (mark) {
-      tl.from(mark, {
-        rotation: -14, scale: 0.94, opacity: 0, duration: 0.25,
-        ease: 'back.out(1.5)', clearProps: clearMotion()
-      }, 'screen+=0.08');
-    }
-  }
-
-  const mascot = root.querySelector('.exposure-devil, .phase-devil, .lobby-devil, .result-devil, .final-devil');
+  const mascot = root.querySelector('.phase-devil, .lobby-devil, .result-devil');
   addMascotHop(tl, mascot, 'mascot', 'screen+=0.04');
 }
 
