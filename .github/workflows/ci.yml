@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    permissions:
+      contents: read
+    uses: spencer-life/github-workflows/.github/workflows/ci-mise.yml@d57e457e327c7bae7d36adda3ecaa27fe9e6cab2
+  security:
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: spencer-life/github-workflows/.github/workflows/security-baseline.yml@d57e457e327c7bae7d36adda3ecaa27fe9e6cab2

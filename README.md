@@ -1,0 +1,57 @@
+# Project template
+
+<!-- template:project-name -->
+
+A lean foundation for projects built with ChatGPT or Codex: repository
+instructions, mise tasks, issue tracking, CI, and explicit setup across
+development environments.
+Choose the application stack when the project needs it.
+
+## Start a project
+
+For agent-led hosted setup, follow the [new project recipe](docs/new-project.md).
+It guides the agent through creating the repository, initializing it, and
+verifying the result. For human-led setup, use GitHub's **Use this template**
+button to create a repository, then clone it.
+
+1. Review `mise.toml`, install [mise](https://mise.jdx.dev/getting-started.html),
+   and trust this checkout with `mise trust`.
+2. Run `mise run setup` on first use. Run it again after changing pinned tools
+   or dependency setup.
+3. Preview initialization, substituting the new name and actual visibility:
+   `mise run project:init -- --name my-project --visibility private`.
+4. Apply the reviewed changes by adding `--apply`, then commit them.
+5. Follow [repository setup](docs/repository-setup.md) for GitHub settings,
+   Renovate access, a real validation PR, and required checks.
+
+Public projects must select `--visibility public`; private projects outside
+`spencer-life` also need portable CI unless they can access the shared workflows.
+Initialization checks the new Git remote and refuses to modify this template.
+GitHub copies files; it does **not** copy repository settings, bot access, secrets,
+or a Codex environment.
+
+For a project kept entirely on your machine, copy the tracked template files into
+a fresh Git repository and initialize with `--visibility local`. This removes
+active GitHub CI and Renovate config and keeps work items in versioned Markdown.
+Follow [local project setup](docs/local-projects.md); no GitHub remote is needed.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `mise run setup` | Install repository tools and validate configuration |
+| `mise run format` | Format Python and TOML files |
+| `mise run format:check` | Check formatting without modifying files |
+| `mise run lint` | Check Python, Markdown, and repository configuration |
+| `mise run test` | Test safe project initialization |
+| `mise run ci` | Run the repository's complete core checks |
+| `mise run security` | Scan Git history and audit workflows |
+
+The initial CI checks template infrastructure. Add real application checks to
+`mise run ci` as the project grows. Build and typecheck tasks belong to stacks
+that use them; this base does not invent empty tasks.
+
+See [environment setup](docs/environments.md), [issue workflow](docs/issues.md),
+[Git and maintenance workflow](docs/git-workflow.md), [stack choices](docs/stacks.md),
+and [Proton Pass secrets](docs/secrets.md). See
+[template maintenance](docs/template-maintenance.md) when updating the foundation.
