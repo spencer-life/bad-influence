@@ -54,8 +54,24 @@ Follow `AGENTS.md` and the inherited Git workflow for further work.
 ## Delivered playtest
 
 HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. Current Cloudflare
-version `cc7dd8b8-54a7-4066-9672-43d47311bd03` is deployed from application commit
-`625c3aa3f1d349fb527d7abd72196313afbc4e7b`. The reviewed 30-question addition
+version `b41cefaf-7332-4278-852b-1e5dac6877fe` is deployed from application commit
+`e218f7b99f7dd1d58aa7240e7449f7ce52f04424`. The GSAP release passes 49 application
+tests and 27 template tests, security checks, dependency audit and independent
+code review. Both complete four-round browser suites passed locally and on the
+live HTTPS URL: untimed 210/-10, timed 70/110 with one private no-penalty timeout.
+The live local-vendor GSAP asset matches the reviewed dependency byte-for-byte.
+Reports are in `docs/qa-gsap-game-local/`, `docs/qa-gsap-motion-local/`,
+`docs/qa-gsap-game-deployed/` and `docs/qa-gsap-motion-deployed/`.
+The regenerated standalone preview also completed four rounds without errors.
+PR #12 delivers issue #11; all fourteen requested Emil skills and their resources
+are installed in `.agents/skills/`. GSAP is the sole installed animation engine;
+Motion/animate/Emil guidance was applied. Request-busy buttons update in place,
+preserving phase entrances; real state replacement and reduced motion revert
+the active context. A local 24-second multiplayer recording is
+`artifacts/bad-influence-gsap.mp4`. Physical devices remain untested.
+
+The prior content version `cc7dd8b8-54a7-4066-9672-43d47311bd03`, from application
+commit `625c3aa3f1d349fb527d7abd72196313afbc4e7b`, added the reviewed questions. It
 passed all 76 automated checks and a complete four-round game in two independent
 browsers locally and on the live URL. Private answers, refreshed seats, keyboard
 controls, 320px layouts and matching 210/-10 standings passed. The deployed
@@ -68,8 +84,7 @@ The prior mascot release `4d0503e7-b057-4cf0-b9ad-47920003f95d`, from applicatio
 commit `6f091a837f7c3163f7723f7fdde7eb6a0726ef32`, completed both untimed and timed
 four-round games on that URL. A real timeout kept answers private and scores
 unchanged; evidence is in `docs/qa-devil-game-deployed/` and
-`docs/qa-devil-motion-deployed/`. The current content release leaves that UI,
-motion and backend implementation unchanged. PR #8 delivered issue #7. A local
+`docs/qa-devil-motion-deployed/`. PR #8 delivered issue #7. A local
 multiplayer recording is `artifacts/bad-influence-devil-final.mp4`. Physical
 devices remain untested. Earlier release evidence remains in QA.
 

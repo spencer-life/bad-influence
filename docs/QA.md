@@ -43,6 +43,16 @@ truncate a new phase entrance. Real state changes still replace private content
 immediately and revert the old animation context. An independent code review
 found no material issues in that change and the interruption test.
 
+Cloudflare version `b41cefaf-7332-4278-852b-1e5dac6877fe` is deployed from
+application commit `e218f7b99f7dd1d58aa7240e7449f7ce52f04424`. Both four-round
+suites passed again on live HTTPS: untimed 210/-10 and timed 70/110 after the
+private timeout. See the [live game report](qa-gsap-game-deployed/browser-game.md)
+and [live timed motion report](qa-gsap-motion-deployed/browser-motion.md).
+The served GSAP file returns HTTPS 200 with the existing self-only script policy
+and matches the local vendor asset's SHA-256:
+`92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb`.
+PR #12 delivers issue #11.
+
 ## Supplied situation questions
 
 The 90-question candidate passes 49 application tests and 27 template tests.
