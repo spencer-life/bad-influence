@@ -19,7 +19,16 @@ render music before a real offline suspension boundary to verify pause silence.
 The [complete local game](qa-audio-local/browser-game.md) passes 173 assertions
 with independent player profiles and scores of 225/−25. All 73 application tests,
 27 repository tests, CI, security and real SQLite restart/alarm checks passed;
-focused audio tests also passed after the final exposure-level adjustment.
+final CI also passed after the exposure-level adjustment.
+
+The [deployed signal suite](qa-audio-deployed/browser-audio.md) passes all 21
+checks on Cloudflare version `ab332249-f413-43e9-b44d-16de69287778`, including
+the app's running answer/prediction music, isolated cues, mute and pause behavior.
+[Release identity and hashes](qa-audio-deployed/release.md) match both changed
+public assets to application commit `95132c83cdf8b908cd1a6bebab8857369ed90e2e`.
+The [complete live game](qa-audio-deployed/browser-game.md) repeats all 173
+assertions on that release, including ten automatic verdicts, pause/reload,
+private projections, per-device sound controls and matching 225/−25 scores.
 
 These measurements establish signal output and headroom, rather than physical
 speaker volume or perceived musical quality. Final physical Edge listening
