@@ -14,6 +14,7 @@ for path in [
     "public/demo.js",
     "public/motion.js",
     "public/audio.js",
+    "public/verdicts.js",
     "public/app.js",
 ]:
     text = (ROOT / path).read_text()
