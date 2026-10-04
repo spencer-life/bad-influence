@@ -1,6 +1,4 @@
-# Project template
-
-<!-- template:project-name -->
+# bad-influence
 
 A lean foundation for projects built with ChatGPT or Codex: repository
 instructions, mise tasks, issue tracking, CI, and explicit setup across
