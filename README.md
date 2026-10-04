@@ -36,7 +36,7 @@ changing points; completed questions still play. Existing rooms keep their
 original classic rules.
 
 Music plays during answering and guessing, with tension and verdict sounds
-during exposure. Music and Sound buttons independently mute each computer and
+during exposure. Music and Effects buttons independently mute each computer and
 remember its preferences. Browsers require a click before audio can play;
 hidden tabs go silent. No phone or shared speaker is required.
 
@@ -84,6 +84,8 @@ mise run app:runtime
 # With the durable dev server running, and agent-browser installed:
 BASE_URL=http://127.0.0.1:8787 QA_OUT=docs/qa-worker mise run app:browser
 BASE_URL=http://127.0.0.1:8787 QA_OUT=docs/qa-motion-local mise run app:motion
+# When changing music, effects, or audio lifecycle:
+BASE_URL=http://127.0.0.1:8787 QA_OUT=docs/qa-audio-local node tests/browser-audio.mjs
 ```
 
 CI checks the template infrastructure, JavaScript syntax, game rules, HTTP

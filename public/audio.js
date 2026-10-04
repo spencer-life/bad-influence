@@ -4,6 +4,8 @@ const STEP_SECONDS = 0.36;
 const LOOKAHEAD_SECONDS = 0.82;
 const MAX_NOTES_PER_TICK = 5;
 const SCHEDULER_MS = 220;
+const MUSIC_BUS_LEVEL = 0.42;
+const EFFECTS_BUS_LEVEL = 0.72;
 
 const GROOVE = [
   [0, 0.5], [3, 0.25], [5, 0.5], [7, 0.25],
@@ -131,7 +133,10 @@ export function createGameAudio({ onChange } = {}) {
       oscillator.frequency.setValueAtTime(frequency, start);
       if (endFrequency) oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(volume, start + Math.min(0.025, duration * 0.18));
+      const attackEnd = start + Math.min(0.025, duration * 0.18);
+      const releaseStart = start + Math.max(attackEnd - start, duration * 0.68);
+      gain.gain.linearRampToValueAtTime(volume, attackEnd);
+      gain.gain.setValueAtTime(volume, releaseStart);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(gain);
       gain.connect(bus);
@@ -162,9 +167,9 @@ export function createGameAudio({ onChange } = {}) {
       const start = Math.max(nextStepAt, now + 0.025);
       const root = mode === 'exposure' ? 110 : mode === 'predict' ? 130.81 : 146.83;
       const frequency = root * (2 ** (degree / 12));
-      voice({ frequency, start, duration: mode === 'exposure' ? 0.38 : 0.24, volume: mode === 'exposure' ? 0.035 : 0.075, bus: musicBus, voices: musicVoices, type: 'triangle' });
-      if (mode !== 'exposure' && stepIndex % 4 === 0) {
-        voice({ frequency: frequency * 2, start, duration: 0.19, volume: 0.022, bus: musicBus, voices: musicVoices, type: 'sine' });
+      voice({ frequency, start, duration: mode === 'exposure' ? 0.38 : 0.24, volume: mode === 'exposure' ? 0.11 : 0.14, bus: musicBus, voices: musicVoices, type: 'triangle' });
+      if (mode !== 'exposure' && stepIndex % 2 === 0) {
+        voice({ frequency: frequency * 2, start, duration: 0.2, volume: 0.095, bus: musicBus, voices: musicVoices, type: 'sine' });
       }
       nextStepAt += mode === 'exposure' ? STEP_SECONDS * 1.7 : STEP_SECONDS;
       stepIndex += 1;
@@ -179,14 +184,14 @@ export function createGameAudio({ onChange } = {}) {
     mode = nextMode;
     stepIndex = 0;
     nextStepAt = context.currentTime + 0.06;
-    ramp(musicBus.gain, 0.11, 0.35);
+    ramp(musicBus.gain, MUSIC_BUS_LEVEL, 0.35);
     scheduleGroove();
     scheduler = globalThis.setInterval(scheduleGroove, SCHEDULER_MS);
   }
 
   function playCue(name) {
     if (!unlocked || !context || context.state !== 'running' || hidden || disposed || !effects) return;
-    ramp(effectsBus.gain, 0.72, 0.025);
+    ramp(effectsBus.gain, effects ? EFFECTS_BUS_LEVEL : 0, 0.025);
     const now = context.currentTime + 0.015;
     if (name === 'correct') {
       voice({ frequency: 784, start: now, duration: 0.18, volume: 0.18, bus: effectsBus, voices: effectVoices, type: 'sine' });
@@ -194,13 +199,16 @@ export function createGameAudio({ onChange } = {}) {
     } else if (name === 'wrong') {
       voice({ frequency: 205, endFrequency: 130, start: now, duration: 0.25, volume: 0.15, bus: effectsBus, voices: effectVoices, type: 'triangle' });
     } else if (name === 'skipped') {
-      voice({ frequency: 520, endFrequency: 420, start: now, duration: 0.2, volume: 0.075, bus: effectsBus, voices: effectVoices, type: 'sine' });
+      voice({ frequency: 520, endFrequency: 420, start: now, duration: 0.2, volume: 0.13, bus: effectsBus, voices: effectVoices, type: 'sine' });
     } else if (name === 'final') {
       [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
         voice({ frequency, start: now + index * 0.095, duration: 0.42, volume: 0.12, bus: effectsBus, voices: effectVoices, type: 'sine' });
       });
     } else if (name === 'lock') {
-      voice({ frequency: 330, endFrequency: 275, start: now, duration: 0.065, volume: 0.055, bus: effectsBus, voices: effectVoices, type: 'triangle' });
+      // A short bright attack sits over the descending body so the lock reads
+      // clearly on laptop speakers without pushing the effects bus near clipping.
+      voice({ frequency: 1046.5, start: now, duration: 0.075, volume: 0.11, bus: effectsBus, voices: effectVoices, type: 'sine' });
+      voice({ frequency: 523.25, endFrequency: 392, start: now, duration: 0.19, volume: 0.24, bus: effectsBus, voices: effectVoices, type: 'triangle' });
     }
   }
 
@@ -239,8 +247,8 @@ export function createGameAudio({ onChange } = {}) {
 
   function updateBuses() {
     if (!unlocked || hidden || !context) return;
-    ramp(musicBus.gain, music ? 0.11 : 0, 0.2);
-    ramp(effectsBus.gain, effects ? 0.72 : 0, 0.08);
+    ramp(musicBus.gain, music ? MUSIC_BUS_LEVEL : 0, 0.2);
+    ramp(effectsBus.gain, effects ? EFFECTS_BUS_LEVEL : 0, 0.08);
   }
 
   function applyView(view, cues = true) {

@@ -3,6 +3,29 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Game audio levels
+
+Issue #23 follows an Edge playtest that heard faint lock feedback and no music
+despite enabled controls. The [pre-fix signal test](qa-audio-baseline/browser-audio.md)
+reproduced a very weak answer-music output: contiguous rendered RMS 0.001286.
+The revised native mix raises the music output, holds notes before release,
+repeats its upper melody and strengthens the lock attack and body.
+
+The [local signal checks](qa-audio-local/browser-audio.md) measure actual browser
+oscillator/gain output: answer/prediction RMS about 0.0249 and exposure 0.0168.
+Separate running-demo analyser checks exercise the app's unlock, answering,
+prediction and lock paths. Tests isolate preferences between scenarios and
+render music before a real offline suspension boundary to verify pause silence.
+The [complete local game](qa-audio-local/browser-game.md) passes 173 assertions
+with independent player profiles and scores of 225/−25. All 73 application tests,
+27 repository tests, CI, security and real SQLite restart/alarm checks passed;
+focused audio tests also passed after the final exposure-level adjustment.
+
+These measurements establish signal output and headroom, rather than physical
+speaker volume or perceived musical quality. Final physical Edge listening
+remains a user playtest; older oscillator-creation checks alone did not establish
+audible music.
+
 ## Impeccable mobile clarity and motion
 
 Application source `d7551854f25144a67f4b96cc9684a60e926da6b6` implements the

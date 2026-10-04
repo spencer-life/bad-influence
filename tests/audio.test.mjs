@@ -31,7 +31,7 @@ function audioHarness({ unavailable = false, resumeRejects = false, constructorT
     disconnect() { this.disconnected = true; }
   }
   class FakeOscillator {
-    constructor() { this.frequency = new FakeParam(); this.started = null; this.stopped = null; this.disconnected = false; oscillators.push(this); }
+    constructor() { this.frequency = new FakeParam(); this.started = null; this.stopped = null; this.disconnected = false; this.type = 'sine'; oscillators.push(this); }
     connect(target) { this.target = target; }
     start(time) { this.started = time; }
     stop(time) { this.stopped = time; }
@@ -92,6 +92,22 @@ function audioHarness({ unavailable = false, resumeRejects = false, constructorT
   };
 }
 
+function voicePeak(oscillator) {
+  const voiceGain = oscillator.target;
+  const bus = voiceGain.connections[0];
+  const peak = voiceGain.gain.events.filter(([kind]) => kind === 'linear').reduce((max, [, value]) => Math.max(max, value), 0);
+  return peak * bus.gain.value;
+}
+
+function peakEnvelopeEvent(oscillator) {
+  const events = oscillator.target.gain.events;
+  const attack = events.findIndex(([kind]) => kind === 'linear');
+  assert.notEqual(attack, -1, 'voice should have a visible attack');
+  const volume = events[attack][1];
+  const held = events.slice(attack + 1).some(([kind, value]) => kind === 'set' && value === volume);
+  assert.ok(held, 'voice should hold its level before the release');
+}
+
 test('unavailable Web Audio and rejected gesture unlock fail without breaking the API', async () => {
   for (const options of [{ unavailable: true }, { constructorThrows: true }, { resumeRejects: true }]) {
     const harness = audioHarness(options);
@@ -126,6 +142,63 @@ test('music and effects preferences persist separately and audio waits for an ex
     assert.equal(audio.getState().unlocked, true);
     assert.equal(harness.context.resumes, 1);
     assert.equal(harness.oscillators.length, 0);
+    audio.dispose();
+  } finally { harness.restore(); }
+});
+
+test('answer mix has adequate gain and an upper line while keeping headroom', async () => {
+  const harness = audioHarness();
+  try {
+    const audio = createGameAudio();
+    await audio.unlock();
+    audio.update({ code: 'ROOM', phase: 'answer', roundId: 'r1' });
+    const bass = harness.oscillators.find(oscillator => oscillator.type === 'triangle');
+    const upperLine = harness.oscillators.find(oscillator => oscillator.type === 'sine');
+    assert.ok(bass, 'answer bed should include its original low motif');
+    assert.ok(upperLine, 'answer bed should regularly double the motif above the bass');
+    // This gain-stage estimate rejects the old near-silent mix; rendered-signal
+    // measurements separately account for release time, gaps, and browser output.
+    const heldNoteRmsEstimate = voicePeak(bass) / Math.sqrt(3);
+    const upperPeak = voicePeak(upperLine);
+    assert.ok(heldNoteRmsEstimate > 0.015, `held triangle note-level estimate should exceed the prior quiet mix, got ${heldNoteRmsEstimate}`);
+    assert.ok(upperPeak > 0.02, `upper line should carry a useful signal level, got ${upperPeak}`);
+    for (const oscillator of harness.oscillators) peakEnvelopeEvent(oscillator);
+    const musicPeakSum = harness.oscillators.reduce((sum, oscillator) => sum + voicePeak(oscillator), 0);
+    assert.ok(musicPeakSum < 0.65, `music should retain output headroom, got ${musicPeakSum}`);
+
+    audio.toggleMusic();
+    assert.equal(harness.gains[0].gain.value, 0);
+    assert.ok(harness.gains[1].gain.value > 0.5, 'muting music must not mute effects');
+    audio.toggleMusic();
+    audio.toggleEffects();
+    assert.equal(harness.gains[1].gain.value, 0);
+    assert.ok(harness.gains[0].gain.value > 0.3, 'muting effects must not mute music');
+    audio.dispose();
+  } finally { harness.restore(); }
+});
+
+test('lock cue has a bright attack and sustained body with headroom', async () => {
+  const harness = audioHarness();
+  try {
+    const audio = createGameAudio();
+    await audio.unlock();
+    audio.cue('lock');
+    assert.equal(harness.oscillators.length, 2);
+    const [attack, body] = harness.oscillators;
+    assert.equal(attack.type, 'sine');
+    const attackFrequency = attack.frequency.events[0][1];
+    assert.ok(attackFrequency > 900, 'the lock attack should occupy a clear upper register');
+    assert.equal(body.type, 'triangle');
+    const bodyFrequency = body.frequency.events[0][1];
+    assert.ok(bodyFrequency >= 350 && bodyFrequency <= 700, 'the lock body should remain in a distinct mid register');
+    assert.ok(body.stopped - body.started > 0.19, 'the lock body should last long enough to register');
+    peakEnvelopeEvent(attack);
+    peakEnvelopeEvent(body);
+    const totalPeak = harness.oscillators.reduce((sum, oscillator) => sum + voicePeak(oscillator), 0);
+    const heldBodyRmsEstimate = voicePeak(body) / Math.sqrt(3);
+    assert.ok(totalPeak > 0.08, `lock attack should exceed the old quiet cue level, got ${totalPeak}`);
+    assert.ok(heldBodyRmsEstimate > 0.015, `held triangle level estimate should exceed the old quiet cue, got ${heldBodyRmsEstimate}`);
+    assert.ok(totalPeak < 0.65, `lock cue should retain output headroom, got ${totalPeak}`);
     audio.dispose();
   } finally { harness.restore(); }
 });
