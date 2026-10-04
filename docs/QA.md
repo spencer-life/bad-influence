@@ -27,6 +27,14 @@ The version-six app-shell cache includes the expanded deck and waits for old
 tabs to close before activating. Existing game decks keep their saved questions.
 The standalone preview was regenerated with the same 90-question source.
 
+Cloudflare version `cc7dd8b8-54a7-4066-9672-43d47311bd03` is deployed from
+application commit `625c3aa3f1d349fb527d7abd72196313afbc4e7b`. The complete
+four-round suite passed on the live HTTPS game with matching 210/-10 standings,
+private answers, refreshed seats, keyboard controls, narrow layouts and clean
+browser logs. See the [live game report](qa-questions-deployed/browser-game.md).
+The live question module matches the reviewed source byte-for-byte, with SHA-256
+`260fe269751b665e8f12709b89b2018bc870a5fa5f72e52235da64d29a8e725a`.
+
 ## Approved devil and fuller game screens
 
 The release candidate passes all 48 application tests and 27 template tests,
