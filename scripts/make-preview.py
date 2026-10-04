@@ -1,4 +1,4 @@
-"""Bundle this dependency-free starter into a standalone, offline demo HTML file.
+"""Bundle this game into a standalone, offline demo HTML file.
 No production secrets, runtime installs, remote fonts, or external assets are embedded.
 """
 
@@ -25,14 +25,19 @@ for asset in (ROOT / "public/assets").glob("*.webp"):
     source = "/assets/" + asset.name
     encoded = "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode()
     js = js.replace(source, encoded)
+vendor = (
+    (ROOT / "public/vendor/gsap.min.js").read_text().replace("</script", "<\\/script")
+)
 css = (ROOT / "public/styles.css").read_text()
 html = (ROOT / "public/index.html").read_text()
 html = re.sub(r"  <link .*?\n", "", html)
-html = re.sub(r'  <script type="module".*?</script>\n', "", html)
+html = re.sub(r'  <script[^>]*src="[^"]+"[^>]*></script>\n', "", html)
 html = html.replace("</head>", "<style>" + css + "</style>\n</head>")
 html = html.replace(
     "</body>",
-    '<script>globalThis.BAD_INFLUENCE_PREVIEW=true;</script>\n<script type="module">'
+    "<script>globalThis.BAD_INFLUENCE_PREVIEW=true;</script>\n<script>"
+    + vendor
+    + '</script>\n<script type="module">'
     + js
     + "</script>\n</body>",
 )

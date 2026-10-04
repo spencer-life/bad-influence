@@ -1,5 +1,11 @@
 # Bad Influence — build and release plan
 
+Current continuation: the durable Cloudflare game and 90-question deck are live.
+Issue #11 upgrades motion to locally served GSAP 3.15.0 using the requested
+GSAP, Motion, animate and Emil Kowalski guidance. The sections below preserve
+the original planning context; current architecture and verification are in
+`CODEX-HANDOFF.md`, `docs/motion-implementation.md` and `docs/QA.md`.
+
 **Continuation status:** durable Cloudflare backend and optional phase timers implemented. The user approved a cartoon devil mascot and requested richer reds, fuller screens and sliding phase transitions. See `docs/QA.md` for current release evidence. The detailed sections below preserve the original proposal as starter context.
 **Primary outcome:** two people each open the website on their own computer, join one room and play the complete game. Phones and an optional TV display use the same room system.
 **Planning date:** October 3, 2026.

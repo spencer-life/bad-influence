@@ -3,6 +3,58 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## GSAP and installed animation skills
+
+GSAP 3.15.0 now coordinates the real phase slides, staggered question/choice
+entrances, mascot crouch/hop/landing, locked-answer peeks, result scores and final
+standings. It loads from the local app shell, including the standalone preview.
+All fourteen requested Emil Kowalski skills are installed and locked in the
+project. Applicable GSAP, Motion, animate, Emil and Vercel guidance informed this
+change; Motion is guidance rather than a second installed animation engine.
+See [implementation and skill provenance](motion-implementation.md).
+
+The final candidate passes 49 application tests and 27 template tests, syntax,
+formatting, Markdown, the verified local-vendor build, workflow security checks
+and the dependency audit. The offline shell test follows HTML scripts and their
+module dependencies, including GSAP. The multiplayer backend and 90-question
+deck are unchanged by this release.
+Clean-runner CI exposed the inherited absence of a dependency-install step;
+the app check/test/build tasks now share a frozen-lockfile install prerequisite.
+
+The final local four-round game passed in two independent browser profiles,
+including matching 210/-10 standings, private answers, refreshed seats, native
+keyboard controls, read-only display controls, 320px reflow and clean browser
+logs. See the [local game report](qa-gsap-game-local/browser-game.md).
+The regenerated standalone HTML also completed its four-round simulated-opponent
+demo without page errors; see the [preview report](qa-gsap-preview/preview.md).
+The local multiplayer recording is `artifacts/bad-influence-gsap.mp4`.
+
+The separate four-round timed game also passed: both sessions finished with
+matching 70/110 scores after one private, no-penalty timeout. The browser test
+verifies GSAP labels and staggers, the 290ms slide, mascot hop and lock peek,
+active-context restoration on a real partner update, live reduced-motion
+cancellation without replay, server countdowns under clock skew and refresh,
+and operation without `Element.animate` or the optional GSAP global. See the
+[timed motion report](qa-gsap-motion-local/browser-motion.md). Only the focused
+interruption probes slow the test player's timeline; normal gameplay uses the
+requested durations. Both sessions run on one machine, so physical cross-network
+latency remains unmeasured.
+
+Request-busy buttons now update in place, so clearing pending state cannot
+truncate a new phase entrance. Real state changes still replace private content
+immediately and revert the old animation context. An independent code review
+found no material issues in that change and the interruption test.
+
+Cloudflare version `b41cefaf-7332-4278-852b-1e5dac6877fe` is deployed from
+application commit `e218f7b99f7dd1d58aa7240e7449f7ce52f04424`. Both four-round
+suites passed again on live HTTPS: untimed 210/-10 and timed 70/110 after the
+private timeout. See the [live game report](qa-gsap-game-deployed/browser-game.md)
+and [live timed motion report](qa-gsap-motion-deployed/browser-motion.md).
+The served GSAP file returns HTTPS 200 with the existing self-only script policy
+and matches the local vendor asset's SHA-256:
+`92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb`.
+PR #12 delivers issue #11.
+
 ## Supplied situation questions
 
 The 90-question candidate passes 49 application tests and 27 template tests.

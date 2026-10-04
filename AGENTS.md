@@ -34,10 +34,19 @@ Read supporting guidance when the task needs it, before the relevant operation:
 
 ## Bad Influence application
 
-- Retain the dependency-free browser and shared rules engine. The production
+- Retain the lightweight vanilla-JavaScript browser and dependency-free shared
+  rules engine. The production
   backend is `worker.mjs`, with one SQLite-backed Durable Object per room.
-- Run `intent list` before substantive JavaScript work; there are currently no
-  third-party application packages. Use pinned mise tools and Aube scripts.
+- Run `intent list` before substantive JavaScript work; GSAP is the sole
+  third-party browser package. Use pinned mise tools and Aube scripts.
+- For coordinated animation, use the official `greensock/gsap-skills` core, timeline
+  and performance skills plus available `motion` and `animate` guidance. See
+  [motion implementation](docs/motion-implementation.md) for reviewed sources and
+  fallback documentation. Keep the local GSAP asset, pinned dependency and standalone
+  preview in sync; do not add a second engine without a concrete capability need.
+- The requested Emil Kowalski package is installed project-wide in `.agents/skills/`.
+  Use `animate` to build motion and `review-animations` to assess a stable change;
+  retain explicit-only rules on prototype and library-selection skills.
 - For UI changes, load the project `web-design-guidelines` skill and fetch its
   current Vercel guidelines. For the invitation/home surface, use an available
   local design skill within its scope; preserve `DESIGN.md` and native controls.

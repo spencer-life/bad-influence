@@ -65,27 +65,58 @@ function remainingSeconds(who) {
 function armAnimationProbe(who) {
   evaluate(who, `(() => {
     if (window.__motionQA) return;
-    const nativeAnimate = Element.prototype.animate;
-    window.__motionQA = { calls: [], cancels: [], marker: 'setup', slow: false };
-    const nativeCancel = Animation.prototype.cancel;
-    Animation.prototype.cancel = function() {
-      window.__motionQA.cancels.push({ marker: window.__motionQA.marker, currentTime: this.currentTime });
-      return nativeCancel.call(this);
+    const gsap = globalThis.gsap;
+    if (!gsap || typeof gsap.timeline !== 'function') throw new Error('local GSAP engine is unavailable');
+    window.__motionQA = { timelines: [], contexts: [], marker: 'setup', slow: false };
+    const originalTimeline = gsap.timeline.bind(gsap);
+    gsap.timeline = function(vars) {
+      const slow = window.__motionQA.slow;
+      const timeline = originalTimeline(slow ? { ...(vars || {}), paused: true } : vars);
+      const record = { marker: window.__motionQA.marker, slow, labels: [], tweens: [], killed: 0, timeline };
+      window.__motionQA.timelines.push(record);
+      for (const name of ['addLabel', 'from', 'fromTo', 'to', 'set']) {
+        const original = timeline[name];
+        timeline[name] = function(...args) {
+          if (name === 'addLabel') {
+            record.labels.push({ name: args[0], position: args[1] ?? null });
+          } else {
+            const target = args[0];
+            const from = name === 'fromTo' ? args[1] : null;
+            const vars = name === 'fromTo' ? args[2] : args[1];
+            const position = name === 'fromTo' ? args[3] : args[2];
+            const targets = target && typeof target.length === 'number' && !target.nodeType && typeof target !== 'string'
+              ? [...target].map(node => node.id || (typeof node.className === 'string' ? node.className : node.tagName))
+              : [typeof target === 'string' ? target : target?.id || (typeof target?.className === 'string' ? target.className : target?.tagName)];
+            record.tweens.push({
+              method: name, targets, from, vars: vars ? { ...vars } : {}, position: position ?? null,
+            });
+          }
+          const result = original.apply(this, args);
+          const tweenVars = name === 'fromTo' ? args[2] : args[1];
+          if (slow && name === 'to' && tweenVars?.y === 0 && tweenVars.clearProps) {
+            timeline.timeScale(0.025).play();
+          }
+          return result;
+        };
+      }
+      const originalKill = timeline.kill;
+      timeline.kill = function(...args) {
+        record.killed++;
+        return originalKill.apply(this, args);
+      };
+      return timeline;
     };
-    Element.prototype.animate = function(keyframes, options) {
-      const opts = typeof options === 'number' ? { duration: options } : (options || {});
-      window.__motionQA.calls.push({
-        marker: window.__motionQA.marker,
-        target: this.id || (typeof this.className === 'string' ? this.className : this.tagName),
-        duration: opts.duration ?? null,
-        keyframes: Array.isArray(keyframes) ? keyframes.length : Object.keys(keyframes || {}).length,
-        firstTransform: Array.isArray(keyframes) ? keyframes[0]?.transform ?? null : keyframes?.transform ?? null,
-        lastTransform: Array.isArray(keyframes) ? keyframes.at(-1)?.transform ?? null : keyframes?.transform ?? null,
-      });
-      const testOptions = window.__motionQA.slow && typeof opts.duration === 'number'
-        ? { ...opts, duration: 12_000 }
-        : options;
-      return nativeAnimate.call(this, keyframes, testOptions);
+    const originalContext = gsap.context.bind(gsap);
+    gsap.context = function(...args) {
+      const context = originalContext(...args);
+      const entry = { marker: window.__motionQA.marker, reverted: 0, context };
+      window.__motionQA.contexts.push(entry);
+      const originalRevert = context.revert.bind(context);
+      context.revert = function(...revertArgs) {
+        entry.reverted++;
+        return originalRevert(...revertArgs);
+      };
+      return context;
     };
   })()`);
 }
@@ -95,11 +126,23 @@ function setAnimationMarker(who, marker) {
 }
 
 function animationCalls(who, marker) {
-  return jsonEval(who, `window.__motionQA?.calls.filter(call => call.marker === ${JSON.stringify(marker)}) || []`);
+  return jsonEval(who, `window.__motionQA?.timelines.filter(call => call.marker === ${JSON.stringify(marker)}).flatMap(timeline => timeline.tweens.map(tween => ({...tween, labels: timeline.labels}))) || []`);
 }
 
 function animationCancels(who) {
-  return jsonEval(who, 'window.__motionQA?.cancels.length || 0');
+  return jsonEval(who, 'window.__motionQA?.contexts.reduce((sum, context) => sum + context.reverted, 0) || 0');
+}
+
+function timelineCount(who, marker) {
+  return jsonEval(who, `window.__motionQA?.timelines.filter(item => item.marker === ${JSON.stringify(marker)}).length || 0`);
+}
+
+function activeTimelineCount(who, marker) {
+  return jsonEval(who, `window.__motionQA?.timelines.filter(item => item.marker === ${JSON.stringify(marker)} && item.timeline.isActive()).length || 0`);
+}
+
+function waitForMotionIdle(who, message, timeout = 18_000) {
+  waitFor(who, `!window.gsap?.globalTimeline.getChildren(true, true, true).some(animation => animation.isActive())`, message, timeout);
 }
 
 async function chooseAndSubmit(who, answer) {
@@ -125,7 +168,7 @@ function addReport(result, failure, diagnostics = []) {
     '## Limits', '',
     '- The timed game uses two independent headless sessions on one runner; it does not measure latency between separate physical computers.',
     '- A single expired answer phase checks the no-penalty timeout path; late-action race behavior remains covered by Worker integration tests.',
-    '- The first player’s motion duration is extended by the test wrapper only long enough to verify that a live reduced-motion change cancels active effects; logged durations show the app’s requested values.',
+    '- The first player’s GSAP timelines use a reduced `timeScale()` in the test wrapper only long enough to verify live reduced-motion cancellation and same-phase re-render cleanup; recorded values retain the app’s requested durations.',
     '- Reduced-motion preference is enabled in player B and checked in the live browser context.', '',
   ].join('\n');
   writeFileSync(resolve(out, 'browser-motion.md'), report);
@@ -137,13 +180,29 @@ try {
   browser('a', 'open', base);
   browser('a', 'set', 'viewport', '1440', '900');
   browser('a', 'wait', '#entry-form');
+  const gsapInfo = jsonEval('a', `({version:window.gsap?.version ?? null, timeline:typeof window.gsap?.timeline, asset:performance.getEntriesByType('resource').some(entry=>new URL(entry.name).pathname.endsWith('/vendor/gsap.min.js'))})`);
+  check(gsapInfo.version === '3.15.0' && gsapInfo.timeline === 'function', `pinned local GSAP 3.15.0 engine and timeline API load (${JSON.stringify(gsapInfo)})`);
+  check(gsapInfo.asset, 'GSAP is served from the app-local vendor asset');
+  armAnimationProbe('a');
+  waitForMotionIdle('a', 'finite home welcome animation completes');
+  check(jsonEval('a', `!window.gsap.globalTimeline.getChildren(true, true, true).some(animation=>animation.isActive())`), 'home welcome and mascot motion finish without a repeating animation');
   evaluate('a', `window.__qaNativeAnimate = Element.prototype.animate; Element.prototype.animate = undefined`);
   const timerControl = jsonEval('a', `document.querySelector('#phase-seconds')?.value ?? null`);
   check(timerControl === '0', `new room defaults to untimed play (${timerControl})`);
   browser('a', 'click', '#try-demo');
   waitFor('a', `document.querySelector('#stage-title') && document.querySelector('#lock-choice')`, 'solo demo question');
-  evaluate('a', `Element.prototype.animate = window.__qaNativeAnimate; delete window.__qaNativeAnimate`);
-  check(!/Uncaught|TypeError/i.test(browser('a', 'errors')), 'phase entry safely falls back when Element.animate is unavailable');
+  check(!/Uncaught|TypeError/i.test(browser('a', 'errors')), 'solo phase entry works when Element.animate is unavailable');
+  evaluate('a', `(async()=>{
+    const saved = globalThis.gsap;
+    globalThis.gsap = undefined;
+    try {
+      const motion = await import('./motion.js?qa-no-gsap=' + Date.now());
+      motion.animatePhase(document.querySelector('main'), 'qa-no-gsap-fallback');
+      window.__qaMissingGsapFallback = true;
+    } finally { globalThis.gsap = saved; }
+  })().catch(error => { window.__qaMissingGsapError = String(error); })`);
+  waitFor('a', `window.__qaMissingGsapFallback || window.__qaMissingGsapError`, 'missing-GSAP fallback probe');
+  check(jsonEval('a', `window.__qaMissingGsapFallback === true`), `phase entry safely skips motion when GSAP is unavailable (${jsonEval('a', 'window.__qaMissingGsapError || "no error"')})`);
   check(jsonEval('a', `![...document.querySelectorAll('[role="timer"], [data-phase-timer], .phase-timer, .countdown')].some(el=>el.getClientRects().length)`), 'solo demo has no visible phase timer');
   saveScreenshot('a', 'solo-demo-question.png', true);
 
@@ -186,6 +245,7 @@ try {
   clickControl('a', '#start-game');
   waitFor('a', `document.querySelector('#lock-choice')`, 'timed question for A');
   waitFor('b', `document.querySelector('#lock-choice')`, 'timed question for B');
+  check(jsonEval('a', `document.activeElement?.id === 'stage-title'`), 'phase entry moves keyboard focus to its heading');
   const timerA = remainingSeconds('a');
   const timerB = remainingSeconds('b');
   check(Number.isInteger(timerA) && Number.isInteger(timerB), `both sessions render an accessible countdown (${timerA}, ${timerB})`);
@@ -193,20 +253,28 @@ try {
   check(timerA <= 30 && timerA >= 25, `countdown starts near the configured 30 seconds (${timerA}s)`);
   check(animationCalls('b', 'question-round-1').length === 0, 'reduced-motion preference suppresses question animations on player B');
   check(Math.abs(timerA - timerB) <= 1, `a five-minute local clock offset does not change the shared countdown (${timerA}s and ${timerB}s)`);
-  const cancelsBeforeReduce = animationCancels('a');
-  browser('a', 'set', 'media', 'light', 'reduced-motion');
-  check(jsonEval('a', `matchMedia('(prefers-reduced-motion: reduce)').matches`), 'player A receives a live reduced-motion preference change');
-  check(animationCancels('a') > cancelsBeforeReduce, 'changing reduced-motion during an active transition cancels the running effects');
-  browser('a', 'set', 'media', 'light');
+  check(activeTimelineCount('a', 'question-round-1') > 0, 'player A screen entrance remains active until the controlled same-phase update');
+  const firstQuestionAnimation = animationCalls('a', 'question-round-1');
+  check(firstQuestionAnimation.length > 0, `question transition creates GSAP timeline tweens (${JSON.stringify(firstQuestionAnimation)})`);
+  const horizontalSlide = firstQuestionAnimation.find(call => call.method === 'fromTo' && call.targets.includes('main') && call.from?.xPercent === 100 && call.vars?.xPercent === 0);
+  check(Boolean(horizontalSlide && horizontalSlide.vars.duration === 0.29), `question enters with a full-width 290ms GSAP slide (${JSON.stringify(horizontalSlide || firstQuestionAnimation)})`);
+  check(firstQuestionAnimation.some(call => call.targets.some(target => /phase-devil/.test(target))), 'the question timeline animates the mascot pose');
+  check(firstQuestionAnimation.some(call => call.labels?.some(label => label.name === 'screen')) && firstQuestionAnimation.some(call => call.labels?.some(label => label.name === 'question')), 'question timeline has named screen and question sequence labels');
+  check(firstQuestionAnimation.some(call => call.vars?.stagger > 0 && call.targets.length > 1), 'question copy and choices use GSAP stagger timing');
+  const mascotHop = firstQuestionAnimation.filter(call => call.targets.some(target => /phase-devil/.test(target)));
+  check(mascotHop.some(call => call.labels?.some(label => label.name === 'mascot')) && mascotHop.some(call => call.method === 'fromTo' && call.from?.y > 0) && mascotHop.some(call => call.vars?.y < 0) && mascotHop.some(call => call.vars?.y === 0), 'mascot timeline has a crouch, hop and landing sequence');
+  const originalQuestionTimelines = timelineCount('a', 'question-round-1');
+  setAnimationMarker('a', 'active-presence-update');
+  browser('b', 'click', '#choice-1');
+  clickControl('b', '#lock-choice');
+  waitFor('a', `[...document.querySelectorAll('.mini-player')].some(player=>/Blair/.test(player.innerText)&&/Answer locked/.test(player.innerText))`, 'partner presence update on A during the entrance');
+  check(timelineCount('a', 'question-round-1') === originalQuestionTimelines && animationCalls('a', 'active-presence-update').length === 0, 'same-phase partner update during the slowed entrance does not replay its GSAP timeline');
+  check(jsonEval('a', `document.querySelector('#main').style.transform === '' && document.querySelector('.phase-devil').style.transform === '' && document.querySelector('.question-side h1').style.opacity === ''`), 'same-phase replacement restores root, mascot and question inline styles');
+  check(!/Blair chose|Your answer:/.test(jsonEval('a', `document.querySelector('main').innerText`)), 'partner lock update leaves their private answer hidden');
   const timedQuestionLayout = jsonEval('a', `({width:innerWidth,scrollWidth:document.documentElement.scrollWidth})`);
   check(timedQuestionLayout.width === 320 && timedQuestionLayout.scrollWidth <= 320, `320px timed question has no horizontal overflow (${JSON.stringify(timedQuestionLayout)})`);
   saveScreenshot('a', 'timed-question-320px.png', true);
   browser('a', 'set', 'viewport', '1440', '900');
-  const firstQuestionAnimation = animationCalls('a', 'question-round-1');
-  check(firstQuestionAnimation.length > 0, `question transition invokes Element.animate (${JSON.stringify(firstQuestionAnimation)})`);
-  const horizontalSlide = firstQuestionAnimation.find(call => call.target === 'main' && call.firstTransform?.includes('translateX') && call.lastTransform?.includes('translateX(0)'));
-  check(Boolean(horizontalSlide && horizontalSlide.duration === 290 && horizontalSlide.firstTransform === 'translateX(100%)'), `question enters with a full-width 290ms horizontal slide (${JSON.stringify(horizontalSlide || firstQuestionAnimation)})`);
-  check(firstQuestionAnimation.some(call => /phase-devil/.test(call.target)), 'the question transition animates the mascot pose');
   // The deadline is persisted server state. Refresh one player and compare the
   // displayed remaining seconds rather than relying on an in-memory JS value.
   browser('a', 'wait', '1300');
@@ -220,22 +288,14 @@ try {
   check(Math.abs(afterReload - remainingSeconds('b')) <= 1, `refreshed player clock remains aligned despite five-minute browser clock skew (${afterReload}s)`);
   check(jsonEval('a', `Boolean(document.querySelector('#stage-title') && document.activeElement?.id !== 'entry-form')`), 'refresh restores the current game screen');
 
-  // One player submits privately. The waiting UI must remain private, and the
-  // other player must still see the original shared timer.
-  setAnimationMarker('a', 'interaction');
-  browser('a', 'click', '#choice-0');
-  check(animationCalls('a', 'interaction').length === 0, 'changing the selected answer does not replay the entrance animation');
-  setAnimationMarker('a', 'lock-ack');
-  clickControl('a', '#lock-choice');
-  waitFor('a', `document.querySelector('.waiting')`, 'private answer locked');
-  check(animationCalls('a', 'lock-ack').some(call => /waiting/.test(call.target)), 'locking an answer animates the waiting confirmation once');
-  check(!animationCalls('a', 'lock-ack').some(call => /question-side|overline|question-help|skip-prompt/.test(call.target)), 'locking an answer does not replay the question entrance over the waiting state');
-  waitFor('b', `document.querySelector('#lock-choice')`, 'other player remains in answer phase');
-  check(!/Avery chose|Your answer:/.test(jsonEval('b', `document.querySelector('main').innerText`)), 'unanswered player does not see the private choice');
+  // Blair has privately locked an answer; Avery remains in the answer phase.
+  // The first-round deadline will expire without revealing either answer.
+  waitFor('a', `document.querySelector('#lock-choice')`, 'A remains in the answer phase after Blair locks privately');
+  waitFor('b', `document.querySelector('.waiting')`, 'Blair waits privately after locking an answer');
+  check(!/Blair chose|Your answer:/.test(jsonEval('a', `document.querySelector('main').innerText`)), 'A still cannot see Blair’s locked answer');
   const privacyClockA = remainingSeconds('a');
   const privacyClockB = remainingSeconds('b');
   check(Math.abs(privacyClockA - privacyClockB) <= 1, `answer status updates do not desynchronize the phase clock (${privacyClockA}s and ${privacyClockB}s)`);
-  check(animationCalls('a', 'interaction').length === 0, 'selecting an answer and receiving presence updates do not replay the question entrance');
 
   // Wait on the real 30-second server deadline; no manual skip or test clock.
   setAnimationMarker('b', 'timeout-reveal');
@@ -257,6 +317,7 @@ try {
   for (let round = 2; round <= 4; round++) {
     setAnimationMarker('a', `question-round-${round}`);
     setAnimationMarker('b', `question-round-${round}`);
+    if (round === 2) evaluate('a', 'window.__motionQA.slow = true');
     if (round === 2) clickControl('a', '#continue-round');
     clickControl('b', '#continue-round');
     waitFor('a', `document.querySelector('#lock-choice')`, `round ${round} question on A`);
@@ -265,20 +326,36 @@ try {
     const nextB = remainingSeconds('b');
     check(Math.abs(nextA - nextB) <= 1 && nextA >= 25, `round ${round} starts a synchronized fresh countdown (${nextA}s, ${nextB}s)`);
     check(animationCalls('a', `question-round-${round}`).length > 0, `round ${round} question transition runs its entrance animation`);
-    const roundSlide = animationCalls('a', `question-round-${round}`).find(call => call.target === 'main' && call.firstTransform?.includes('translateX') && call.lastTransform?.includes('translateX(0)'));
-    check(Boolean(roundSlide), `round ${round} incoming screen slides horizontally`);
+    const roundSlide = animationCalls('a', `question-round-${round}`).find(call => call.method === 'fromTo' && call.targets.includes('main') && call.from?.xPercent === 100 && call.vars?.xPercent === 0 && call.vars?.duration === 0.29);
+    check(Boolean(roundSlide), `round ${round} incoming screen has the 290ms GSAP slide`);
     check(animationCalls('b', `question-round-${round}`).length === 0, `reduced-motion suppresses round ${round} question animations on player B`);
     if (round === 2) {
+      check(activeTimelineCount('a', `question-round-${round}`) > 0, 'player A has a live GSAP timeline for the reduced-motion interruption check');
+      const liveReverts = animationCancels('a');
+      browser('a', 'set', 'media', 'light', 'reduced-motion');
+      check(jsonEval('a', `matchMedia('(prefers-reduced-motion: reduce)').matches`), 'player A receives a live reduced-motion preference change');
+      check(animationCancels('a') > liveReverts, 'live reduced motion reverts the running GSAP context');
+      check(activeTimelineCount('a', `question-round-${round}`) === 0 && jsonEval('a', `document.querySelector('#main').style.transform === ''`), 'live reduced-motion cancellation removes the active screen timeline and restores inline transforms');
+      const phaseTimelineCount = timelineCount('a', `question-round-${round}`);
+      browser('a', 'set', 'media', 'light');
+      check(timelineCount('a', `question-round-${round}`) === phaseTimelineCount, 'turning reduced motion off does not replay the current phase entrance');
+      evaluate('a', 'window.__motionQA.slow = false');
       browser('a', 'focus', '#choice-0');
       const activeAfterFocus = jsonEval('a', `document.activeElement?.id`);
       check(activeAfterFocus === 'choice-0', 'keyboard focus reaches a timed answer choice');
       browser('a', 'press', 'ArrowDown');
       const aAnswer = jsonEval('a', `document.querySelector('input[name=choice]:checked')?.value`);
-      browser('b', 'click', '#choice-1');
-      clickControl('b', '#lock-choice');
+      setAnimationMarker('a', 'lock-ack');
+      clickControl('a', '#lock-choice');
+      waitFor('a', `document.querySelector('.waiting')`, 'A receives private lock confirmation');
+      check(animationCalls('a', 'lock-ack').some(call => call.targets.some(target => /waiting/.test(target))), 'locking an answer animates the waiting confirmation once');
+      check(animationCalls('a', 'lock-ack').some(call => call.labels?.some(label => label.name === 'locked')) && animationCalls('a', 'lock-ack').some(call => call.targets.some(target => /lock-devil/.test(target))), 'lock feedback uses a labelled timeline with the peeking mascot');
+      waitFor('b', `document.querySelector('#lock-choice')`, 'B remains in the answer phase while A is locked');
+      check(!/Avery chose|Your answer:/.test(jsonEval('b', `document.querySelector('main').innerText`)), 'B cannot see A’s locked private answer');
       setAnimationMarker('a', 'predict-round-2');
       setAnimationMarker('b', 'predict-round-2');
-      clickControl('a', '#lock-choice');
+      browser('b', 'click', '#choice-1');
+      clickControl('b', '#lock-choice');
       waitFor('a', `document.querySelector('input[name=stake]')`, 'timed prediction phase');
       waitFor('b', `document.querySelector('input[name=stake]')`, 'timed prediction phase for B');
       const predictA = remainingSeconds('a');
@@ -297,6 +374,7 @@ try {
       waitFor('a', `document.querySelector('#continue-round')`, 'round 2 reveal on A');
       waitFor('b', `document.querySelector('#continue-round')`, 'round 2 reveal on B');
       check(animationCalls('a', 'reveal-round-2').length > 0, 'round 2 reveal transition invokes its animation');
+      check(animationCalls('a', 'reveal-round-2').some(call => call.labels?.some(label => label.name === 'results')), 'reveal timeline labels its result sequence');
       check(animationCalls('b', 'reveal-round-2').length === 0, 'reduced-motion suppresses the round 2 reveal effect on player B');
       check(aAnswer !== undefined, 'round 2 phase transitions preserve the selected keyboard answer');
     } else {
@@ -331,6 +409,7 @@ try {
   waitFor('a', `document.querySelector('.standings tbody tr')`, 'final standings on A');
   waitFor('b', `document.querySelector('.standings tbody tr')`, 'final standings on B');
   check(animationCalls('a', 'final-scores').length > 0, 'final-score transition invokes its celebration animation');
+  check(animationCalls('a', 'final-scores').some(call => call.labels?.some(label => label.name === 'standings')), 'final screen staggers standings from a named timeline label');
   check(animationCalls('b', 'final-scores').length === 0, 'reduced-motion suppresses the final-score effect on player B');
   const finals = ['a', 'b'].map(who => jsonEval(who, `[...document.querySelectorAll('.standings tbody tr')].map(row=>row.innerText.trim())`));
   const normalized = finals.map(rows => rows.map(row => row.replaceAll(' (you)', '')));

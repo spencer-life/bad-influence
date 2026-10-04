@@ -35,7 +35,7 @@ test('active worker serves its coherent cached release instead of mixing new net
   await response;assert.deepEqual(keys,['/app.js']);assert.equal(network.length,0);
   assert.ok(!source.includes('self.skipWaiting()'));
 });
-test('offline shell installation includes every local JavaScript module dependency', async () => {
+test('offline shell installation includes HTML scripts and their local module dependencies', async () => {
   const listeners = {};
   let shell;
   runInNewContext(source, {
@@ -52,10 +52,11 @@ test('offline shell installation includes every local JavaScript module dependen
     assert.ok(shell.includes(path), `Offline shell must include ${path}`);
     const file = path.startsWith('/shared/') ? `..${path}` : `../public${path}`;
     const module = await readFile(new URL(file, import.meta.url), 'utf8');
-    for (const match of module.matchAll(/^import\s+.*?from\s+['"]([^'"]+)['"]/gm)) {
+    for (const match of module.matchAll(/^import\s+(?:.*?from\s+)?['"]([^'"]+)['"]/gm)) {
       const dependency = new URL(match[1], `https://game.example${path}`).pathname;
       await verifyModule(dependency);
     }
   }
-  await verifyModule('/app.js');
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  for (const match of html.matchAll(/<script[^>]*src=["']([^"']+)["']/g)) await verifyModule(match[1]);
 });
