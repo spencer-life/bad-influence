@@ -110,3 +110,7 @@ run = "aube run --no-install test:runtime"
 [tasks."app:browser"]
 description = "Complete a game with two independent agent-browser sessions"
 run = "aube run --no-install test:browser"
+
+[tasks."app:motion"]
+description = "Verify game motion and synchronized timers in independent browsers"
+run = "aube run --no-install test:motion"

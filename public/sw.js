@@ -1,9 +1,9 @@
 // Versioned app-shell cache only. Never cache API responses, room state or tokens.
 // Keep one coherent release active. Bump CACHE when shipping changed shell assets.
 // A new worker waits for old tabs to close; it never takes over a running game.
-const CACHE = 'bad-influence-shell-v3';
+const CACHE = 'bad-influence-shell-v4';
 const SHELL = [
-  '/', '/index.html', '/styles.css', '/app.js', '/demo.js',
+  '/', '/index.html', '/styles.css', '/app.js', '/demo.js', '/motion.js',
   '/shared/engine.mjs', '/shared/prompts.mjs', '/manifest.webmanifest',
   '/icon.svg', '/icon-192.png', '/icon-512.png'
 ];

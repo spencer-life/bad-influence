@@ -1,6 +1,6 @@
 {
   "name": "bad-influence",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "A lightweight prediction party game with durable private multiplayer rooms.",
@@ -11,10 +11,11 @@
     "start": "node server.mjs",
     "dev": "node scripts/build-worker.mjs && wrangler dev --ip 127.0.0.1 --port 8787",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check server.mjs && node --check shared/engine.mjs && node --check public/app.js && node --check public/demo.js && node --check public/sw.js && node --check worker.mjs && node --check scripts/build-worker.mjs",
+    "check": "node --check server.mjs && node --check shared/engine.mjs && node --check public/app.js && node --check public/demo.js && node --check public/motion.js && node --check public/sw.js && node --check worker.mjs && node --check scripts/build-worker.mjs",
     "build": "node scripts/build-worker.mjs",
     "deploy": "node scripts/build-worker.mjs && wrangler deploy",
     "test:browser": "node tests/browser-game.mjs",
-    "test:runtime": "node scripts/build-worker.mjs && node tests/worker-runtime.mjs"
+    "test:runtime": "node scripts/build-worker.mjs && node tests/worker-runtime.mjs",
+    "test:motion": "node tests/browser-motion.mjs"
   }
 }

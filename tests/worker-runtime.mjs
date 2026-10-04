@@ -97,6 +97,57 @@ try {
   assert.equal((await state(a)).phase, 'finished');
   assert.deepEqual((await state(b)).players.map(p => p.score), [300, 0]);
   console.log('PASS real SQLite-backed runtime completes all four rounds with identical final scores');
+
+  const timedA = await api('/api/rooms', { name: 'Timed A', pack: 'mild', rounds: 4, phaseSeconds: 30 });
+  const timedB = await api(`/api/rooms/${timedA.code}/join`, { name: 'Timed B', requestId: crypto.randomUUID() });
+  await Promise.all([action(timedA, command('accept', { accepted: true })), action(timedB, command('accept', { accepted: true }))]);
+  await action(timedA, command('start'));
+  const timedInitial = await state(timedA);
+  await action(timedA, command('answer', { roundId: timedInitial.roundId, option: 1 }));
+  await stop();
+  await start();
+  const restoredTimer = await state(timedA);
+  assert.equal(restoredTimer.phaseDeadline, timedInitial.phaseDeadline);
+  assert.equal(restoredTimer.self.ownAnswer, 1);
+  assert.ok(restoredTimer.serverNow < restoredTimer.phaseDeadline);
+  // Observe the alarm's push directly: no polling request may trigger expiry.
+  const controller = new AbortController();
+  const events = await fetch(`${base}/api/rooms/${timedA.code}/events`, {
+    headers: { Authorization: `Bearer ${timedA.token}` }, signal: controller.signal,
+  });
+  assert.ok(events.ok);
+  const reader = events.body.getReader();
+  const decoder = new TextDecoder();
+  let eventBuffer = '', expired;
+  const expiryTimeout = setTimeout(() => controller.abort(), 35_000);
+  try {
+    while (!expired) {
+      const { value, done } = await reader.read();
+      assert.ok(!done, 'Timer stream must remain open until the alarm broadcasts');
+      eventBuffer += decoder.decode(value, { stream: true });
+      let end;
+      while ((end = eventBuffer.indexOf('\n\n')) !== -1) {
+        const block = eventBuffer.slice(0, end);
+        eventBuffer = eventBuffer.slice(end + 2);
+        const data = block.split('\n').find(line => line.startsWith('data: '));
+        if (data) {
+          const update = JSON.parse(data.slice(6));
+          if (update.phase === 'reveal') expired = update;
+        }
+      }
+    }
+  } finally {
+    clearTimeout(expiryTimeout);
+    controller.abort();
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  assert.equal(expired.skipped, true);
+  assert.equal(expired.answers, null);
+  assert.equal(expired.results, null);
+  assert.equal(expired.phaseDeadline, null);
+  assert.deepEqual(expired.players.map(p => [p.score, p.hits, p.attempts]), [[100, 0, 0], [100, 0, 0]]);
+  console.log('PASS persisted countdown survives abrupt runtime restart; the real alarm pushes a private no-penalty timeout without polling');
 } finally {
   await stop();
   await rm(storage, { recursive: true, force: true });

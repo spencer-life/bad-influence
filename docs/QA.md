@@ -3,6 +3,42 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Motion and timed play continuation
+
+The updated implementation passes 48 application tests and 27 template tests,
+plus the security checks. New coverage includes phase-only deadline changes,
+exact-boundary expiry, no-penalty private voids, restored deadlines, host-grace
+alarm coexistence, accepted retries across expiry and offline module caching.
+
+The real workerd/SQLite restart test also restores a running 30-second phase
+after abrupt process loss, then observes the alarm's reveal over SSE without
+polling. The original four-round persistence/scoring checks still pass.
+
+Two independent browsers completed the updated untimed game on the local
+durable Worker, matching all reveals and final scores (210/-10). See
+[full game report](qa-motion-game/browser-game.md). A separate four-round timed
+game passed 59 assertions, including a real timeout, score/answer privacy,
+refresh without timer reset, a five-minute client clock skew, new deadlines
+per phase, 320px layout, lock-in feedback, question/reveal/final motion,
+same-phase animation deduplication and live reduced-motion cancellation.
+Both players finished with 70/110 points and three scored attempts. See
+[motion and timer report](qa-motion-local/browser-motion.md).
+
+The regenerated standalone preview was also played through all four rounds.
+Its question animations execute, answer/prediction/reveal/skip/final screens
+work, and the browser reports no page errors. A labeled solo-demo recording
+is available locally at `artifacts/bad-influence-motion.webm`, with its idle
+lead-in removed in `artifacts/bad-influence-motion.mp4`. It demonstrates the
+motion flow; network multiplayer is covered by the independent browser runs.
+
+Cloudflare version `70e1f5c6-5dbd-4432-be8f-38c24cd47886` is now deployed from
+application commit `90e0177f0c8731834fd635d79e98908d192e2ecd`. Both complete-game
+browser suites passed again on the live HTTPS URL: untimed scores 210/-10 and
+timed scores 70/110 after one private no-penalty timeout. See the
+[deployed full game report](qa-motion-game-deployed/browser-game.md) and
+[deployed motion/timer report](qa-motion-deployed/browser-motion.md). The new
+animation module returns HTTPS 200 with the same self-only security policy.
+
 ## Verified locally
 
 - The inherited 29 Node tests passed again: game rules, HTTP privacy,
@@ -29,7 +65,7 @@ The same browser suite passed on the inherited Node transport; that reference
 run is in [Node browser report](qa-current/browser-game.md). Screenshots in
 these target-specific directories show real rooms, rather than the solo demo.
 
-## Deployed HTTPS verification
+## Initial deployed HTTPS verification
 
 [Bad Influence](https://bad-influence.spencer-8ec.workers.dev) is deployed to
 Cloudflare, version `0002339e-4a77-445a-88f9-ada4a4224ec9`, from application
@@ -40,7 +76,7 @@ privacy and 320px reflow. See [deployed report](qa-deployed/browser-game.md).
 The shell returns HTTPS 200 with security headers, and the service worker has
 `Cache-Control: no-cache`. No API state or credentials enter app-shell caches.
 
-The final local suites passed 39 application tests and 26 template tests;
+The initial delivery suites passed 39 application tests and 27 template tests;
 security checks and real SQLite restart verification passed. GitHub CI initially
 identified a missing mise npm dependency sidecar; the lock sidecars are tracked
 so a clean runner can reproduce the pinned toolchain.

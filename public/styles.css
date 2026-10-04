@@ -26,3 +26,16 @@ h1,h2,h3{scroll-margin-top:20px;overflow-wrap:anywhere}
 input:user-invalid{border-color:var(--accent)}
 @media(max-width:520px){.home h1{font-size:clamp(43px,12.5vw,58px)}.home .lede{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.choice,.stake,button.primary,button.secondary{transition:none}}
+
+/* Game pacing and low-cost feedback. The question remains still while read. */
+.fields-row{grid-template-columns:1fr .58fr 1fr;gap:12px}
+.pace-help{margin-top:-7px;margin-bottom:17px}
+.phase-label{display:inline-flex;align-items:center;gap:9px}
+.phase-timer{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer-note{font-size:12px;font-weight:600;color:var(--muted)}
+.choice{transition:border-color .12s ease,background-color .12s ease,transform .1s ease}
+.choice:active{transform:translateY(1px)}
+.waiting{border-left:3px solid var(--accent)}
+.finale-mark{display:inline-block;color:var(--accent);font-family:Arial,Helvetica,sans-serif;font-size:.55em;vertical-align:.22em}
+@media(max-width:520px){.fields-row{grid-template-columns:1fr}.fields-row .field{margin-bottom:12px}.phase-label{gap:5px;flex-wrap:wrap;justify-content:flex-end;text-align:right}.phase-timer{padding:1px 5px}}
+@media(prefers-reduced-motion:reduce){.choice{transition:none}.choice:active{transform:none}}

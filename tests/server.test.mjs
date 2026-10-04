@@ -24,6 +24,27 @@ test('HTTP multiplayer room supports independent sessions and a full round',asyn
   await action(b,'predict',{option:0,stake:10,roundId:before.roundId});
   const final=(await request(path+'/state',undefined,b.token)).data;assert.equal(final.phase,'reveal');assert.deepEqual(final.players.map(p=>p.score),[150,110]);
 });
+test('Node transport enforces timed phases after the request body is read and reschedules the next phase',async t=>{
+  const {request,app}=await fixture(t);
+  const a=(await request('/api/rooms',{name:'Avery',rounds:4,phaseSeconds:30})).data;
+  const path=`/api/rooms/${a.code}`;
+  const b=(await request(path+'/join',{name:'Jordan'})).data;
+  const action=(s,type,extra={})=>request(path+'/actions',{id:crypto.randomUUID(),type,...extra},s.token);
+  await action(a,'accept',{accepted:true});await action(b,'accept',{accepted:true});await action(a,'start');
+  const entry=app.rooms.get(a.code), answerTimer=entry.phaseTimer, roundId=entry.room.round.id;
+  assert.ok(entry.room.phaseDeadline>Date.now());assert.ok(answerTimer);
+  await action(a,'answer',{option:0,roundId});await action(b,'answer',{option:1,roundId});
+  assert.equal(entry.room.phase,'predict');assert.ok(entry.room.phaseDeadline>Date.now());assert.notEqual(entry.phaseTimer,answerTimer);
+  const accepted={id:crypto.randomUUID(),type:'predict',option:1,stake:50,roundId};
+  assert.equal((await request(path+'/actions',accepted,a.token)).status,200);
+  entry.room.phaseDeadline=Date.now()-1;
+  const retry=await request(path+'/actions',accepted,a.token);assert.equal(retry.status,200);
+  const late=await action(b,'predict',{option:1,stake:25,roundId});assert.equal(late.status,409);
+  assert.equal(entry.room.phase,'reveal');assert.equal(entry.room.round.skipped,true);assert.equal(entry.room.players[0].score,100);
+  assert.equal(entry.phaseTimer,null);
+  const state=(await request(path+'/state',undefined,b.token)).data;
+  assert.equal(state.notice,'Time is up. No points gained or lost.');assert.equal(state.answers,null);assert.equal(state.results,null);
+});
 test('API rejects missing tokens, cross-origin mutations, oversized input, and forged scores',async t=>{
   const {request}=await fixture(t);const a=(await request('/api/rooms',{name:'Flint'})).data;const path=`/api/rooms/${a.code}`;
   assert.equal((await request(path+'/state')).status,401);

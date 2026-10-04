@@ -1,4 +1,4 @@
-import { createRoom, joinPlayer, joinDisplay, credentials, authenticate, applyAction, snapshot, GameError, touch } from './shared/engine.mjs';
+import { createRoom, joinPlayer, joinDisplay, credentials, authenticate, applyAction, snapshot, GameError, touch, expirePhase, isAcceptedRetry } from './shared/engine.mjs';
 
 const IDLE_TTL = 2 * 60 * 60 * 1000;
 const MAX_AGE = 12 * 60 * 60 * 1000;
@@ -160,11 +160,18 @@ export class Room {
 
   async save(next) {
     if (!validRoom(next)) throw new Error('Room schema validation failed.');
-    const expiryAt = Math.min(next.updatedAt + IDLE_TTL, next.createdAt + MAX_AGE);
-    const hostGraceAt = this.hostOfflineSince ? this.hostOfflineSince + HOST_GRACE : Infinity;
-    await this.state.storage.setAlarm(Math.min(expiryAt, hostGraceAt));
+    await this.scheduleAlarm(next);
     await this.state.storage.put('room', next);
     this.room = next;
+  }
+
+  async scheduleAlarm(room = this.room) {
+    if (!room) return;
+    const expiryAt = Math.min(room.updatedAt + IDLE_TTL, room.createdAt + MAX_AGE);
+    const graceDeadline = this.hostOfflineSince ? this.hostOfflineSince + HOST_GRACE : Infinity;
+    const hostGraceAt = graceDeadline > Date.now() ? graceDeadline : Infinity;
+    const phaseAt = room.phaseDeadline ?? Infinity;
+    await this.state.storage.setAlarm(Math.min(expiryAt, hostGraceAt, phaseAt));
   }
 
   active() { return new Set([...this.clients.values()].filter(client => client.identity.role === 'player').map(client => client.identity.id)); }
@@ -195,6 +202,7 @@ export class Room {
         : null;
       return await this.run(async () => {
         if (await this.expireIfNeeded()) throw new GameError('That room is no longer available. Create a new room.', 404);
+        const phaseExpired = await this.expireCurrentPhase();
         if (op === 'join' && request.method === 'POST') {
           const next = structuredClone(this.room);
           if (data.requestId !== undefined && (typeof data.requestId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{7,79}$/.test(data.requestId))) throw new GameError('That request identifier is not valid.');
@@ -234,6 +242,10 @@ export class Room {
         if (op === 'state' && request.method === 'GET') return json(snapshot(this.room, identity, this.active()));
         if (op === 'events' && request.method === 'GET') return await this.openEvents(identity);
         if (op === 'actions' && request.method === 'POST') {
+          if (phaseExpired) {
+            if (isAcceptedRetry(this.room, identity, data)) return json({ ok: true, revision: this.room.revision });
+            throw new GameError('That phase has ended. Wait for the next screen.', 409);
+          }
           const next = structuredClone(this.room);
           applyAction(next, identity, data, this.active());
           await this.save(next); // Commit before reporting success or notifying streams.
@@ -244,6 +256,15 @@ export class Room {
         throw new GameError('That method is not supported.', 405);
       });
     } catch (error) { return errorResponse(error); }
+  }
+
+  async expireCurrentPhase() {
+    const next = structuredClone(this.room);
+    if (!expirePhase(next)) return false;
+    // Expiry changes scoring and must reach storage before a rejected late action is reported.
+    await this.save(next);
+    this.broadcast();
+    return true;
   }
 
   async expireIfNeeded() {
@@ -307,26 +328,25 @@ export class Room {
     if (connecting?.role === 'player' && connecting.id === this.room.hostId) {
       this.hostOfflineSince = null;
       await this.state.storage.delete('hostOfflineSince');
-      await this.state.storage.setAlarm(Math.min(this.room.updatedAt + IDLE_TTL, this.room.createdAt + MAX_AGE));
+      await this.scheduleAlarm();
       return;
     }
     if (!this.room.hostId || online.has(this.room.hostId)) {
       this.hostOfflineSince = null;
       await this.state.storage.delete('hostOfflineSince');
-      await this.state.storage.setAlarm(Math.min(this.room.updatedAt + IDLE_TTL, this.room.createdAt + MAX_AGE));
+      await this.scheduleAlarm();
       return;
     }
     this.hostOfflineSince ??= Date.now();
     await this.state.storage.put('hostOfflineSince', this.hostOfflineSince);
-    const expiryAt = Math.min(this.room.updatedAt + IDLE_TTL, this.room.createdAt + MAX_AGE);
     const graceEnds = this.hostOfflineSince + HOST_GRACE;
-    await this.state.storage.setAlarm(Math.min(expiryAt, graceEnds > Date.now() ? graceEnds : expiryAt));
+    await this.scheduleAlarm();
     if (Date.now() < graceEnds) return;
     const replacement = this.room.players.find(player => online.has(player.id));
     if (replacement) {
       const next = structuredClone(this.room); next.hostId = replacement.id; touch(next); await this.save(next);
       this.hostOfflineSince = null; await this.state.storage.delete('hostOfflineSince');
-      await this.state.storage.setAlarm(Math.min(next.updatedAt + IDLE_TTL, next.createdAt + MAX_AGE));
+      await this.scheduleAlarm(next);
     }
   }
 
@@ -345,9 +365,10 @@ export class Room {
     await this.init;
     await this.run(async () => {
       if (!this.room || this.closed || await this.expireIfNeeded()) return;
+      const phaseExpired = await this.expireCurrentPhase();
       if (this.hostOfflineSince && Date.now() - this.hostOfflineSince >= HOST_GRACE) {
         await this.refreshHost(); this.broadcast();
-      } else await this.state.storage.setAlarm(Math.min(this.room.updatedAt + IDLE_TTL, this.room.createdAt + MAX_AGE, this.hostOfflineSince ? this.hostOfflineSince + HOST_GRACE : Infinity));
+      } else if (!phaseExpired) await this.scheduleAlarm();
     });
   }
 }
