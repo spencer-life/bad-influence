@@ -36,6 +36,13 @@ mode, final prompts and paths are recorded in [mascot assets](mascot-assets.md).
 They are included in the version-five app-shell cache and standalone preview.
 Backend room storage, private projections and scoring remain unchanged.
 
+Cloudflare version `4d0503e7-b057-4cf0-b9ad-47920003f95d` is deployed from
+application commit `6f091a837f7c3163f7723f7fdde7eb6a0726ef32`. Both complete browser
+suites passed on the actual HTTPS game: untimed scores 210/-10, and timed scores
+70/110 after a private no-penalty timeout. See the [deployed game report](qa-devil-game-deployed/browser-game.md)
+and [deployed motion report](qa-devil-motion-deployed/browser-motion.md). Local
+mascot assets return HTTPS 200 with the application's self-only security policy.
+
 ## Motion and timed play continuation
 
 The updated implementation passes 48 application tests and 27 template tests,

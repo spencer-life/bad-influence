@@ -47,12 +47,16 @@ Follow `AGENTS.md` and the inherited Git workflow for further work.
 ## Delivered playtest
 
 HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. Cloudflare version
-`70e1f5c6-5dbd-4432-be8f-38c24cd47886` deployed from application commit
-`90e0177f0c8731834fd635d79e98908d192e2ecd`. Two independent browsers completed
+`4d0503e7-b057-4cf0-b9ad-47920003f95d` deployed from application commit
+`6f091a837f7c3163f7723f7fdde7eb6a0726ef32`. Two independent browsers completed
 both untimed and timed four-round games on that URL, refreshed seats without
 resetting deadlines, and agreed on final scores. The real timeout kept answers
-private and scores unchanged. Evidence is in `docs/qa-motion-game-deployed/`
-and `docs/qa-motion-deployed/`. Physical devices remain untested.
+private and scores unchanged. Evidence is in `docs/qa-devil-game-deployed/`
+and `docs/qa-devil-motion-deployed/`. The approved devil, richer red layouts,
+full-width slides, reduced-motion cancellation, local assets, keyboard and
+narrow layouts all passed on that URL. PR #8 delivers issue #7. A complete
+local multiplayer recording is `artifacts/bad-influence-devil-final.mp4`.
+Physical devices remain untested. Earlier release evidence remains in QA.
 
 Mise npm tool locks require the tracked `.mise/locks/` dependency sidecars as
 well as `mise.lock`; these are reproducibility inputs, not caches. GitHub CI
