@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "public/styles.css"
+        ],
+        "createdAt": "2026-10-04T21:35:25.950Z",
+        "reason": "Agent review: L125 is a score-column divider; L73/L98 are bottom relief shadows rather than side tabs; L38/L129 are intentional sealed-answer status accents. Independent rendered audit and DESIGN.md support retaining these existing game landmarks."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "public/styles.css"
+        ],
+        "createdAt": "2026-10-04T21:35:26.640Z",
+        "reason": "Agent review: L2 conflates unrelated declarations; the tab has border-radius:0. L138 is the intentional red/coral classic-verdict card band, with no broken corner observed in the independent visual audit. Preserve the established game styling."
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "public/styles.css"
+        ],
+        "createdAt": "2026-10-04T21:35:27.318Z",
+        "reason": "Agent review: DESIGN.md explicitly retains local Arial/Helvetica/system sans for compact native game controls, paired with Georgia invitation headlines and no remote fonts. These two matches do not identify a typography defect."
+      }
+    ]
+  }
+}
