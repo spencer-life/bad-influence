@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:8790';
 const out = resolve(process.env.QA_OUT || 'docs/qa-current');
@@ -10,11 +10,21 @@ const shots = resolve(out, 'screenshots');
 const sessions = { a: 'bad-influence-qa-a', b: 'bad-influence-qa-b', display: 'bad-influence-qa-display' };
 const log = [];
 let localServer;
+const recording = process.env.QA_RECORD ? resolve(process.env.QA_RECORD) : null;
+let recordingStarted = false;
 mkdirSync(shots, { recursive: true });
+if (recording) mkdirSync(dirname(recording), { recursive: true });
 
 function browser(who, ...args) {
   const session = sessions[who];
   try {
+    // agent-browser computes pointer clicks at the viewport center. A partly
+    // clipped button can therefore report success without receiving the click.
+    if (['click', 'check'].includes(args[0]) && args[1]) {
+      execFileSync('agent-browser', ['--session', session, 'scrollintoview', args[1]], {
+        encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    }
     return execFileSync('agent-browser', ['--session', session, ...args], {
       encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
@@ -56,6 +66,38 @@ function saveScreenshot(who, name, full = false) {
   browser(who, 'screenshot', ...(full ? ['--full'] : []), resolve(shots, name));
 }
 
+function checkStructure(who, label) {
+  const state = jsonEval(who, `(() => {
+    const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
+    return { duplicates: ids.filter((id, index) => ids.indexOf(id) !== index) };
+  })()`);
+  check(state.duplicates.length === 0, `${label} has unique DOM ids${state.duplicates.length ? ` (${state.duplicates.join(', ')})` : ''}`);
+}
+
+function checkMascot(who, label, selector = 'main') {
+  waitFor(who, `(() => {
+    const root = document.querySelector(${JSON.stringify(selector)});
+    const images = [...(root?.querySelectorAll('.mascot-art img') || [])];
+    return images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0);
+  })()`, `${label} mascot artwork to load`);
+  const state = jsonEval(who, `(() => {
+    const root = document.querySelector(${JSON.stringify(selector)});
+    const art = [...(root?.querySelectorAll('.mascot-art') || [])];
+    const images = art.flatMap(wrapper => [...wrapper.querySelectorAll('img')].map(image => ({
+      src: new URL(image.getAttribute('src'), location.href).pathname,
+      alt: image.getAttribute('alt'),
+      hidden: wrapper.getAttribute('aria-hidden') === 'true',
+      loaded: image.complete && image.naturalWidth > 0,
+      width: image.naturalWidth
+    })));
+    return { images };
+  })()`);
+  check(state.images.length > 0, `${label} contains the illustrated mascot`);
+  check(state.images.every(image => /^\/assets\/devil-(stand|jump|peek)\.webp$/.test(image.src) && image.loaded && image.width > 0), `${label} mascot artwork loads from the local pose assets`);
+  check(state.images.every(image => image.alt === '' && image.hidden), `${label} mascot art is decorative and has empty alternative text`);
+  checkStructure(who, label);
+}
+
 try {
   if (!process.env.BASE_URL) {
     localServer = spawn(process.execPath, ['server.mjs'], {
@@ -73,6 +115,13 @@ try {
   }
   browser('a', 'open', base);
   browser('a', 'wait', '#entry-form');
+  browser('a', 'set', 'viewport', '1440', '900');
+  if (recording) {
+    browser('a', 'record', 'start', recording);
+    recordingStarted = true;
+  }
+  checkMascot('a', 'home');
+  checkMascot('a', 'wordmark logo', '#brand-home');
   browser('a', 'set', 'viewport', '320', '800');
   const mobile = jsonEval('a', `({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,mainWidth:document.querySelector('main').getBoundingClientRect().width})`);
   saveScreenshot('a', 'home-320px.png', true);
@@ -90,12 +139,15 @@ try {
   log.push(`Room created with code ${code}.`);
 
   browser('b', 'open', base);
+  browser('b', 'set', 'viewport', '1440', '900');
   browser('b', 'wait', '#tab-join');
   browser('b', 'click', '#tab-join');
   browser('b', 'fill', '#player-name', 'Blair');
   browser('b', 'fill', '#room-code', code);
   browser('b', 'click', '#enter-room');
   waitFor('b', `document.querySelector('#accept-tone')`, 'second player lobby');
+  checkMascot('a', 'host lobby');
+  checkMascot('b', 'guest lobby');
 
   browser('a', 'reload');
   browser('b', 'reload');
@@ -110,6 +162,8 @@ try {
   browser('a', 'click', '#start-game');
   waitFor('a', `document.querySelector('#lock-choice')`, 'first answer screen');
   waitFor('b', `document.querySelector('#lock-choice')`, 'first answer screen on player B');
+  checkMascot('a', 'host answer screen');
+  checkMascot('b', 'guest answer screen');
   browser('a', 'set', 'viewport', '320', '800');
   const gameMobile = jsonEval('a', `({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,mainWidth:document.querySelector('main').getBoundingClientRect().width})`);
   saveScreenshot('a', 'answer-320px.png', true);
@@ -128,11 +182,13 @@ try {
 
   // The display is an independent session and receives public game state only.
   browser('display', 'open', `${base}/?room=${code}&display=1`);
+  browser('display', 'set', 'viewport', '1440', '900');
   waitFor('display', `document.querySelector('.display-label')`, 'read-only display');
   const displayPrivacy = jsonEval('display', `({lock:!!document.querySelector('#lock-choice'),skip:!!document.querySelector('#skip-prompt'),own:!!document.querySelector('.own-answer'),enabledChoices:[...document.querySelectorAll('input[name=choice]')].some(x=>!x.disabled),displayText:document.querySelector('main').innerText})`);
   check(!displayPrivacy.lock && !displayPrivacy.skip && !displayPrivacy.own && !displayPrivacy.enabledChoices,
     'display has disabled choices and no answer, prediction, or skip controls');
   check(!/Avery chose|Blair chose|Your answer:/i.test(displayPrivacy.displayText), 'display does not render a private answer label');
+  checkMascot('display', 'read-only display question');
   saveScreenshot('display', 'display-answer-private.png', true);
 
   const stakes = [10, 25, 50, 25];
@@ -144,6 +200,8 @@ try {
       browser('b', 'click', '#continue-round');
       waitFor('a', `document.querySelector('#lock-choice')`, `round ${round + 1} answer for A`);
       waitFor('b', `document.querySelector('#lock-choice')`, `round ${round + 1} answer for B`);
+      checkStructure('a', `round ${round + 1} answer on A`);
+      checkStructure('b', `round ${round + 1} answer on B`);
     }
     const aAnswer = answersA[round];
     const bAnswer = answersB[round];
@@ -162,6 +220,10 @@ try {
     browser('b', 'click', '#lock-choice');
     waitFor('a', `document.querySelector('#continue-round')`, `round ${round + 1} reveal on A`);
     waitFor('b', `document.querySelector('#continue-round')`, `round ${round + 1} reveal on B`);
+    if (round === 0) {
+      checkMascot('a', 'reveal screen');
+      checkMascot('b', 'reveal screen on player B');
+    }
     const revealA = jsonEval('a', `({round:document.querySelector('.round-meta').innerText,results:[...document.querySelectorAll('.result')].map(x=>x.innerText),scores:[...document.querySelectorAll('.mini-player')].map(x=>x.innerText)})`);
     const revealB = jsonEval('b', `({round:document.querySelector('.round-meta').innerText,results:[...document.querySelectorAll('.result')].map(x=>x.innerText),scores:[...document.querySelectorAll('.mini-player')].map(x=>x.innerText)})`);
     const normalize = value => value.replaceAll(' (you)', '');
@@ -175,6 +237,8 @@ try {
   browser('b', 'click', '#continue-round');
   waitFor('a', `document.querySelector('.standings tbody tr')`, 'final scores in A');
   waitFor('b', `document.querySelector('.standings tbody tr')`, 'final scores in B');
+  checkMascot('a', 'final screen on player A');
+  checkMascot('b', 'final screen on player B');
   const finalA = snapshotScores('a');
   const finalB = snapshotScores('b');
   const normalize = value => value.replaceAll(' (you)', '');
@@ -194,6 +258,7 @@ try {
   const report = [
     '# Current browser verification', '',
     `Target: <${base}>`, `Date: ${new Date().toISOString()}`, 'Tool: agent-browser CLI 0.38.1, independent named headless sessions.',
+    ...(recording ? [`Gameplay recording: \`${recording}\`.`] : []),
     `Tested code state: current working tree at execution time. Target type: ${process.env.QA_TARGET_LABEL || process.env.TARGET_KIND || base}.`, '',
     '## Result', '', ...log.map(item => `- ${item}`), '',
     'Screenshots: `screenshots/` (home and game at desktop and 320px, refreshed lobby, read-only display, round 1 reveal, final scores from both sessions).', '',
@@ -216,6 +281,9 @@ try {
   console.error(report);
   process.exitCode = 1;
 } finally {
+  if (recordingStarted) {
+    try { browser('a', 'record', 'stop'); } catch {}
+  }
   for (const session of Object.values(sessions)) {
     try { execFileSync('agent-browser', ['--session', session, 'close'], { stdio: 'ignore', timeout: 10_000 }); } catch {}
   }
