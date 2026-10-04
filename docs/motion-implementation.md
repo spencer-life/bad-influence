@@ -18,7 +18,13 @@ The moving mascot uses the approved three WebP poses; its limbs are not rigged.
 Batch rooms key entrances by the personal card and published reveal beat as
 well as the phase. A single exposure screen precedes five question reveals;
 one prediction is published every eight seconds, with named verdicts and a
-finite spotlight entrance. Pause/resume keeps the room's beat and remaining
+finite spotlight entrance. The exposure headline unfolds in two stages with a
+brief mask reveal and a mascot hop. Each verdict introduces the prediction,
+actual answer, point change and reaction in that order. The main surface and
+sticky playback toolbar stay stationary during exposure, verdicts and skips.
+Question changes retain their quick horizontal slide; the finale settles in
+with staggered standings. These finite sequences never extend server deadlines.
+Pause/resume keeps the room's beat and remaining
 duration without replaying an entrance. Native Web Audio in `public/audio.js`
 provides original answer/prediction music, exposure tension, lock clicks,
 correct/wrong cues and a finale. Separate saved music/effect controls and an
@@ -42,7 +48,7 @@ After changing the pinned version, run `aube install`, then `aube run vendor:gsa
 The build checks that the committed browser asset matches the installed pinned
 package before copying the shell. The app check/test/build tasks depend on one
 `app:install` task with a frozen lockfile, so the existing template's CI entrypoint
-also works on a clean checkout. The version-nine service-worker shell caches GSAP, audio and the reaction module,
+also works on a clean checkout. The version-ten service-worker shell caches GSAP, audio and the reaction module,
 and `scripts/make-preview.py` embeds it into the offline standalone HTML.
 
 ## Skills actually applied

@@ -44,8 +44,8 @@ blocking play. See `docs/motion-implementation.md`.
 
 The design keeps warm paper and charcoal with richer cherry, burgundy and coral,
 plus the user-approved cartoon devil. Three transparent local WebP poses cover
-the default pitchfork stance, jump and peek. Screen entrances slide horizontally
-on real phase changes; decorative effects respect live reduced-motion changes.
+the default pitchfork stance, jump and peek. Question entrances slide horizontally; exposure, verdicts and final scores
+have distinct finite timelines with stationary reveal playback controls; decorative effects respect live reduced-motion changes.
 Final prompts and asset paths are recorded in `docs/mascot-assets.md`.
 The interface uses Georgia invitation
 headlines and system sans-serif game controls. Local design-taste guidance was

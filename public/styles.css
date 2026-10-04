@@ -72,6 +72,7 @@ main{max-width:1440px;padding-top:34px;overflow-x:clip}
 .lobby-welcome .lobby-devil img{width:100%;height:100%;object-fit:contain}
 .join-code{display:inline-block;padding:11px 17px 12px;border-radius:10px;color:#fff;background:var(--accent);box-shadow:inset 0 -3px #78261f55;letter-spacing:.12em;font-size:clamp(36px,5vw,56px);margin:13px 0 18px}
 .tone-note{max-width:none;border-color:#c2afa0;margin:24px 0 18px;padding:20px 0 17px}
+.stakes-overview{max-width:60ch;margin:16px 0 0;padding-top:13px;border-top:1px solid #c9b8a6;color:var(--accent-dark);font-size:14px;font-weight:700;line-height:1.45}
 .lobby-main>.primary{background:var(--accent);border-color:var(--accent-dark)}
 .roster{padding:23px 25px;border:1px solid #d0c4b7;border-radius:14px;background:#fbf8f2;box-shadow:0 12px 30px #53251a0b}
 .roster h2{color:var(--accent-dark);margin-bottom:12px}
@@ -171,11 +172,20 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
   header{padding-top:14px;padding-bottom:14px}
   header .wordmark{gap:6px;font-size:20px}
   .wordmark .mascot-art{width:36px;height:44px}
-  .home{padding-top:6px;gap:23px}
-  .home h1{font-size:clamp(43px,12vw,58px)}
-  .home-mascot-line{margin-top:8px;font-size:13px}
-  .home-mascot-line .mascot-art{width:62px;height:65px}
-  .entry{padding:22px}
+  .home{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0;padding-top:5px;gap:13px}
+  .home h1{font-size:clamp(39px,11.5vw,52px);line-height:.98;letter-spacing:-1.5px;margin:4px 0 11px}
+  .home .lede{font-size:15px;line-height:1.4;margin-bottom:12px}
+  .home .how{gap:8px;padding-top:12px;margin-top:12px;border-top-width:2px}
+  .home .how div{font-size:12px;line-height:1.3}
+  .home .how strong{font-size:19px;margin-bottom:4px}
+  .home-mascot-line{margin-top:4px;font-size:12px;gap:8px}
+  .home-mascot-line .hero-devil{width:48px;height:49px}
+  .entry{padding:16px}
+  .entry .tabs{margin-bottom:17px}
+  .entry .field{margin-bottom:12px}
+  .entry .fine{margin-top:8px}
+  .entry .demo-link{margin-top:9px}
+  .entry .demo-note{font-size:12px}
   .lobby-main{padding:19px;border-radius:12px}
   .lobby-welcome{gap:8px;margin-inline:-7px}
   .lobby-welcome .lobby-devil{width:78px;height:84px}
@@ -185,13 +195,14 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
   .join-code{font-size:39px;margin:10px 0 15px;padding:9px 13px}
   .tone-note{margin-top:21px}
   .roster{padding:18px}
-  .game-top{padding:12px;margin:0 0 12px;gap:9px;align-items:flex-start}
-  .round-meta{display:block;max-width:none;min-width:77px}
+  .game-top{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 12px;margin:0 0 12px;gap:8px;align-items:start}
+  .round-meta{display:flex;max-width:none;min-width:0;gap:10px;flex-wrap:wrap;align-items:center}
   .round-count{display:block;font-size:13px}
   .round-count strong{font-size:20px}
   .round-meta progress{width:75px;margin-top:4px}
-  .phase-side{min-width:0}
-  .phase-track li{font-size:10px;padding:5px 6px}
+  .phase-side{display:flex;min-width:0;width:100%;align-items:stretch;gap:6px}
+  .phase-track{width:100%;min-width:0}
+  .phase-track li{display:flex;flex:1 1 0;min-width:0;justify-content:center;align-items:center;font-size:12px;padding:6px 3px;text-align:center;white-space:normal;overflow-wrap:anywhere}
   .phase-timer{font-size:13px}
   .game-grid,.display-mode .game-grid{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px;border-radius:14px}
   .question-side{min-height:0;padding:22px 20px 16px;border-radius:10px}
@@ -226,7 +237,7 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
   .header-right .fine{font-size:12px}
   .lobby-welcome .lobby-devil{width:65px;height:74px}
   .game-top{padding:10px 9px}
-  .phase-track li{padding:5px 4px;font-size:9px}
+  .phase-track li{padding:6px 2px;font-size:12px}
   .phase-timer{padding:3px 5px;font-size:12px}
   .question-side{padding:19px 17px 13px}
   .mini-player{min-width:100%}
@@ -255,7 +266,7 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
    question reveal its own clear, finite moment. */
 .audio-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
 .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.audio-state{font-size:11px;white-space:nowrap;color:var(--muted)}
+.audio-state{font-size:11px;line-height:1.3;color:var(--muted)}
 .sound-toggle{min-height:38px;padding:5px 9px;border:1px solid #c9b8a6;border-radius:999px;background:#fbf7f0;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
 .sound-toggle span{color:var(--accent-dark);margin-left:3px}
 .sound-toggle[aria-pressed=true]{background:#f3e1d7;color:var(--ink);border-color:#c99382}
@@ -275,6 +286,7 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
 .exposure-curtain .exposure-devil img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 2px #4d151b55)}
 .exposure-curtain .overline{color:#ffd9ca;font-size:13px;letter-spacing:.14em;max-width:70%}
 .exposure-curtain h1{max-width:900px;margin:5px 0 18px;color:#fffaf2;font-family:Georgia,'Times New Roman',serif;font-size:clamp(54px,9.5vw,128px);line-height:.88;letter-spacing:-.04em;text-wrap:balance}
+.exposure-line{display:block}
 .exposure-question{max-width:60ch;margin:0;color:#ffe8dc;font-size:clamp(16px,2vw,21px);line-height:1.45}
 .exposure-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:34px;padding-top:16px;border-top:1px solid #ffffff44}
 .exposure-count{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#ffe1d2}
@@ -348,7 +360,8 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
   .header-right .room-label,.header-right>span.fine{display:none}
   .header-right #leave-room{grid-column:2;grid-row:1;justify-self:end}
   .audio-controls{grid-column:1/-1;grid-row:2;width:auto;justify-content:flex-start;gap:6px}
-  .sound-toggle{min-height:44px}
+  .audio-state{flex:1 1 100%;font-size:10px}
+  .sound-toggle{min-height:44px;padding-inline:7px}
   .reveal-toolbar{flex-direction:row;align-items:center;margin-bottom:12px;padding:8px 10px;gap:8px;top:max(8px,env(safe-area-inset-top))}
   .reveal-toolbar .pause-note{flex-basis:100%;font-size:12px}
   .reveal-toolbar .reveal-playback-note{display:none}
