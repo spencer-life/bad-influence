@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {createRoom,joinPlayer,joinDisplay,credentials,authenticate,applyAction,snapshot,STAKES,expirePhase} from '../shared/engine.mjs';
 import {QUESTIONS,poolFor} from '../shared/prompts.mjs';
 function fixture(count=2,settings={}) {
@@ -11,10 +12,19 @@ function fixture(count=2,settings={}) {
   const start=()=>{ids.forEach((_,i)=>run(i,'accept',{accepted:true}));run(0,'start');};
   return {room,sessions,ids,run,start};
 }
-test('content has 60 unique, well-formed questions; tone pools are bounded',()=>{
-  assert.equal(QUESTIONS.length,60);assert.equal(new Set(QUESTIONS.map(q=>q.id)).size,60);
-  QUESTIONS.forEach(q=>{assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.text.length>10);});
-  assert.equal(poolFor('mild').length,20);assert.equal(poolFor('after-hours').length,40);assert.equal(poolFor('couples').length,60);
+test('content has 90 unique, well-formed questions; tone pools are bounded',()=>{
+  assert.equal(QUESTIONS.length,90);assert.equal(new Set(QUESTIONS.map(q=>q.id)).size,90);
+  assert.equal(new Set(QUESTIONS.map(q=>q.text.toLowerCase().trim())).size,90);
+  QUESTIONS.forEach(q=>{assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.text.length>10);assert.ok(q.category.trim());assert.ok(['mild','after-hours','couples'].includes(q.pack));assert.ok(q.options.every(x=>typeof x==='string' && x.trim()));});
+  for(const pack of ['mild','after-hours','couples'])assert.equal(QUESTIONS.filter(q=>q.pack===pack).length,30);
+  assert.equal(poolFor('mild').length,30);assert.equal(poolFor('after-hours').length,60);assert.equal(poolFor('couples').length,90);
+});
+test('original question IDs and content remain stable for persisted room decks',()=>{
+  // A saved room stores question IDs and option indexes. Editing their meaning
+  // requires a content-version strategy, rather than silently rewriting a round.
+  const hash=createHash('sha256').update(JSON.stringify(QUESTIONS.slice(0,60))).digest('hex');
+  assert.equal(hash,'fe163174e279e00ead155485b60800a6d1e0afb7b75601db6b5d3a9316c3d4fb');
+  assert.deepEqual(QUESTIONS.slice(60).map(q=>q.id),Array.from({length:30},(_,i)=>`q${String(i+61).padStart(3,'0')}`));
 });
 test('creation and names are validated',()=>{
   for(const opts of [{name:''},{name:'A',pack:'__proto__'},{name:'A',rounds:1},{name:'A'.repeat(19)},{name:'A',phaseSeconds:15}])assert.throws(()=>createRoom('ABC234',opts));

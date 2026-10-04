@@ -4,6 +4,10 @@ The starter is imported into `spencer-life/bad-influence`, a private repository
 created from `spencer-life/project-template`. Template initialization was merged
 in PR #3. Build/release work was tracked in issue #2; motion/timers in issue #5.
 The approved devil, richer reds and full screen motion are tracked in issue #7.
+The supplied 30-question situation batch is tracked in issue #9. The deck now
+has 90 questions, with 30 written for each tone and cumulative pools of 30/60/90.
+The original q001–q060 remain unchanged for persisted games; reviewed additions
+are q061–q090. See `docs/question-batch-review.md` for the fourteen tightened items.
 
 The main use case remains two adults on two separate computers, each with a
 complete playable screen. Phones and a shared display are optional. Retain the
@@ -46,17 +50,25 @@ Follow `AGENTS.md` and the inherited Git workflow for further work.
 
 ## Delivered playtest
 
-HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. Cloudflare version
-`4d0503e7-b057-4cf0-b9ad-47920003f95d` deployed from application commit
-`6f091a837f7c3163f7723f7fdde7eb6a0726ef32`. Two independent browsers completed
-both untimed and timed four-round games on that URL, refreshed seats without
-resetting deadlines, and agreed on final scores. The real timeout kept answers
-private and scores unchanged. Evidence is in `docs/qa-devil-game-deployed/`
-and `docs/qa-devil-motion-deployed/`. The approved devil, richer red layouts,
-full-width slides, reduced-motion cancellation, local assets, keyboard and
-narrow layouts all passed on that URL. PR #8 delivers issue #7. A complete
-local multiplayer recording is `artifacts/bad-influence-devil-final.mp4`.
-Physical devices remain untested. Earlier release evidence remains in QA.
+HTTPS URL: <https://bad-influence.spencer-8ec.workers.dev>. Current Cloudflare
+version `cc7dd8b8-54a7-4066-9672-43d47311bd03` is deployed from application commit
+`625c3aa3f1d349fb527d7abd72196313afbc4e7b`. The reviewed 30-question addition
+passed all 76 automated checks and a complete four-round game in two independent
+browsers locally and on the live URL. Private answers, refreshed seats, keyboard
+controls, 320px layouts and matching 210/-10 standings passed. The deployed
+question module is byte-for-byte identical to the reviewed source. Reports are
+in `docs/qa-questions-local/` and `docs/qa-questions-deployed/`; PR #10 delivers
+issue #9. The original 60 questions remain unchanged and still need their own
+editorial pass if their wording is to be improved.
+
+The prior mascot release `4d0503e7-b057-4cf0-b9ad-47920003f95d`, from application
+commit `6f091a837f7c3163f7723f7fdde7eb6a0726ef32`, completed both untimed and timed
+four-round games on that URL. A real timeout kept answers private and scores
+unchanged; evidence is in `docs/qa-devil-game-deployed/` and
+`docs/qa-devil-motion-deployed/`. The current content release leaves that UI,
+motion and backend implementation unchanged. PR #8 delivered issue #7. A local
+multiplayer recording is `artifacts/bad-influence-devil-final.mp4`. Physical
+devices remain untested. Earlier release evidence remains in QA.
 
 Mise npm tool locks require the tracked `.mise/locks/` dependency sidecars as
 well as `mise.lock`; these are reproducibility inputs, not caches. GitHub CI

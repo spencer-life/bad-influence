@@ -3,6 +3,38 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Supplied situation questions
+
+The 90-question candidate passes 49 application tests and 27 template tests.
+It has 30 questions written for each tone, with cumulative selectable pools of
+30 Mild, 60 After hours and 90 Couples. A compatibility test verifies that all
+original 60 question IDs, text, choices, packs and order remain unchanged for
+persisted rooms. The appended q061–q090 include fourteen editorial adjustments
+for distinct responses and feasible premises; see the [review](question-batch-review.md).
+This does not constitute an editorial review of the original starter deck.
+
+An independent tester completed a 12-round Couples game in separate browser
+profiles with both players at 12/12 and 220 points. Five newly added questions
+appeared, and every rendered prompt matched the canonical source and the
+browser-imported served module. This supplemental run preceded the final copy
+changes to q063, q066 and q073; see the [content report](qa-questions-local/question-content.md).
+The final rebuilt candidate also completed the full four-round browser suite,
+including privacy, refresh recovery, keyboard controls, 320px layout and clean
+browser logs. Both players saw matching 210/-10 standings. See the
+[final local game report](qa-questions-local/browser-game.md).
+
+The version-six app-shell cache includes the expanded deck and waits for old
+tabs to close before activating. Existing game decks keep their saved questions.
+The standalone preview was regenerated with the same 90-question source.
+
+Cloudflare version `cc7dd8b8-54a7-4066-9672-43d47311bd03` is deployed from
+application commit `625c3aa3f1d349fb527d7abd72196313afbc4e7b`. The complete
+four-round suite passed on the live HTTPS game with matching 210/-10 standings,
+private answers, refreshed seats, keyboard controls, narrow layouts and clean
+browser logs. See the [live game report](qa-questions-deployed/browser-game.md).
+The live question module matches the reviewed source byte-for-byte, with SHA-256
+`260fe269751b665e8f12709b89b2018bc870a5fa5f72e52235da64d29a8e725a`.
+
 ## Approved devil and fuller game screens
 
 The release candidate passes all 48 application tests and 27 template tests,

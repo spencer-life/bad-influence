@@ -19,6 +19,13 @@ Choose Mild, After hours, or Couples and four, eight, or twelve rounds. Each
 round has a private answer, a prediction with 10/25/50 points, and a reveal.
 Anyone can skip a prompt without penalty. There are no accounts or real wagers.
 
+The deck contains 90 questions: 30 written for each tone. Mild draws from 30,
+After hours mixes Mild and After hours for 60, and Couples draws from all 90.
+The latest batch adds grounded situations about social pressure, awkward
+decisions, communication and relationships. Four different responses make
+each reveal a comparison of what you expected and what they actually chose.
+See the [question review](docs/question-batch-review.md) for editorial changes.
+
 Choose Untimed (the default), 30 seconds, or 60 seconds for each answer and
 prediction phase. Everyone sees the same room deadline, including after a
 refresh. When time runs out, the round skips without exposing private answers
