@@ -34,3 +34,14 @@ Load the relevant route before its operation:
 | Credentials or security concerns | [Secrets](docs/secrets.md), [security reporting](SECURITY.md) |
 | GitHub settings or CI access | [Repository safeguards](docs/repository-setup.md) |
 | Project-guidance or template refresh | [Selective adaptation](docs/project-adaptation.md) |
+
+## CI (Ketabot)
+
+The `.github/workflows/ci.yml` workflow is retired (renamed to `ci.yml.retired`)
+while GitHub Actions minutes are tight. Do not re-add or re-enable it without
+Spencer's explicit approval.
+
+Ketabot (Spencer's Muse assistant) monitors pushes and pull requests and runs
+the repo's `mise run ci` checks on its own machine, reporting pass/fail in
+chat with the failing output when something breaks. That run never pushes or
+merges anything. Wait for its report before merging a PR.
