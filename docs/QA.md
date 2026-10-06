@@ -24,8 +24,13 @@ privacy, sticky playback, reduced motion and the previous audio mix are retained
 The [complete local game](qa-refine-local/browser-game.md) passes 184 checks and
 the [timed motion suite](qa-refine-motion-local/browser-motion.md) passes 83, alongside
 73 application tests, 27 repository tests, CI and security. Independent source
-and rendered reviews are recorded with the evidence. See the release evidence
-for the deployed identity and verification when delivery completes.
+and rendered reviews are recorded with the evidence.
+[Release identity and asset hashes](qa-refine-deployed/release.md) record the
+matching Cloudflare build and preserved audio module.
+The [complete live game](qa-refine-deployed/browser-game.md) repeats all 184
+checks, and the [live motion suite](qa-refine-motion-deployed/browser-motion.md)
+repeats all 83. Independent player/display error checks are clean. The final
+standings agree at 225/−25; no private or future outcome reaches the display.
 
 ## Game audio levels
 

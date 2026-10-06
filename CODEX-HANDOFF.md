@@ -63,7 +63,7 @@ The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
 
-## Local Impeccable refinement continuation
+## Impeccable refinement and devil-host release
 
 Issue #25 records a complete local review of the nine requested refinement
 playbooks, with explicit project hook activation before UI edits. Setup values
@@ -78,9 +78,13 @@ See [the pass record](docs/qa-refine-local/refinement-review.md) and
 [QA](docs/QA.md) for current local evidence and retained choices.
 
 The two untracked Secretlint files were removed at the user's request; existing
-security checks and unrelated Codex configuration were preserved. The live
-release identity is recorded with the final delivery evidence. The audio release
-below remains the previous verified checkpoint.
+security checks and unrelated Codex configuration were preserved. Application
+commit `ceb0ae0dbc4f074a0b4b215246f20300daebf7e1` is deployed as Cloudflare version
+`151e8882-3df8-43fc-907b-8fb2ce4037db`. See
+[release identity and asset hashes](docs/qa-refine-deployed/release.md).
+Complete local and live independent-player games pass 184 checks each; timed
+motion games pass 83 each. CI, security and independent review passed.
+The audio release below remains the previous verified mix checkpoint.
 
 ## Delivered audio mix correction
 

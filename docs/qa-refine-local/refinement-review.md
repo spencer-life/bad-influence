@@ -73,5 +73,6 @@ sequence; screencast capture did not span the complete game. The full-flow
 screenshots and browser assertions provide the remaining evidence. The earlier
 refinement checkpoint remains available.
 Physical speakers, screen readers, cross-network latency and human gameplay
-taste remain separate playtests. Release identity and live checks are recorded
-separately when deployment completes.
+taste remain separate playtests. The
+[release identity](../qa-refine-deployed/release.md) records the deployed source
+and asset hashes; live game and motion reports are kept alongside it.
