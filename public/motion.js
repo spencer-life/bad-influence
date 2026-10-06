@@ -70,6 +70,68 @@ function addMascotHop(timeline, mascot, label = 'mascot', position = label) {
   timeline.to(mascot, { y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.15, ease: 'back.out(1.35)', clearProps: clearMotion() }, `${label}+=0.52`);
 }
 
+function addMascotBow(timeline, mascot, label = 'mascot', position = label) {
+  if (!mascot) return;
+  timeline.addLabel(label, position)
+    .fromTo(mascot,
+      { y: 0, rotation: 0, transformOrigin: '50% 90%' },
+      { y: 3, rotation: 7, duration: 0.2, ease: 'power2.out' }, label)
+    .to(mascot, {
+      y: -1, rotation: -2, duration: 0.2, ease: 'power2.inOut'
+    }, `${label}+=0.2`)
+    .to(mascot, {
+      y: 0, rotation: 0, duration: 0.17, ease: 'power2.out', clearProps: clearMotion()
+    }, `${label}+=0.4`);
+}
+
+function addMascotCurious(timeline, mascot, label = 'mascot', position = label) {
+  if (!mascot) return;
+  timeline.addLabel(label, position)
+    .fromTo(mascot,
+      { x: 0, y: 0, rotation: 0, transformOrigin: '50% 90%' },
+      { x: 4, y: -4, rotation: -5, duration: 0.2, ease: 'power2.out' }, label)
+    .to(mascot, { x: -2, y: 1, rotation: 2, duration: 0.19, ease: 'power2.inOut' }, `${label}+=0.2`)
+    .to(mascot, {
+      x: 0, y: 0, rotation: 0, duration: 0.16, ease: 'power2.out', clearProps: clearMotion()
+    }, `${label}+=0.39`);
+}
+
+function addMascotSummons(timeline, mascot, label = 'mascot', position = label) {
+  if (!mascot) return;
+  timeline.addLabel(label, position)
+    .fromTo(mascot,
+      { x: 16, y: -5, opacity: 0, rotation: 6, transformOrigin: '50% 90%' },
+      { x: -2, y: 1, opacity: 1, rotation: -2, duration: 0.28, ease: 'power3.out' }, label)
+    .to(mascot, { x: 0, y: -2, rotation: 1, duration: 0.15, ease: 'power2.inOut' }, `${label}+=0.28`)
+    .to(mascot, {
+      x: 0, y: 0, rotation: 0, duration: 0.16, ease: 'power2.out', clearProps: clearMotion()
+    }, `${label}+=0.43`);
+}
+
+function addMascotCelebration(timeline, mascot, label = 'mascot', position = label) {
+  if (!mascot) return;
+  timeline.addLabel(label, position)
+    .fromTo(mascot,
+      { y: 1, scaleX: 1.02, scaleY: 0.96, rotation: 0, transformOrigin: '50% 90%' },
+      { y: -8, scaleX: 0.98, scaleY: 1.03, rotation: -3, duration: 0.19, ease: 'power2.out' }, label)
+    .to(mascot, {
+      y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.18,
+      ease: 'power2.inOut', clearProps: clearMotion()
+    }, `${label}+=0.19`);
+}
+
+function addMascotDoubletake(timeline, mascot, label = 'mascot', position = label) {
+  if (!mascot) return;
+  timeline.addLabel(label, position)
+    .fromTo(mascot,
+      { x: 0, y: 0, rotation: 0, transformOrigin: '50% 90%' },
+      { x: -4, y: -1, rotation: -6, duration: 0.15, ease: 'power2.out' }, label)
+    .to(mascot, { x: 3, y: 1, rotation: 4, duration: 0.16, ease: 'power2.inOut' }, `${label}+=0.15`)
+    .to(mascot, {
+      x: 0, y: 0, rotation: 0, duration: 0.17, ease: 'power2.out', clearProps: clearMotion()
+    }, `${label}+=0.31`);
+}
+
 function buildExposureEntrance(gsap, panel, finish) {
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
   const lines = panel.querySelectorAll('.exposure-line');
@@ -85,7 +147,7 @@ function buildExposureEntrance(gsap, panel, finish) {
     }, 'challenge');
   const context = panel.querySelectorAll('.overline, .exposure-question, .exposure-footer');
   tl.from(context, { y: 6, opacity: 0, duration: 0.2, stagger: 0.06, clearProps: clearMotion() }, 'challenge+=0.34');
-  addMascotHop(tl, panel.querySelector('.exposure-devil'), 'mascot', 'challenge+=0.4');
+  addMascotSummons(tl, panel.querySelector('.exposure-devil'), 'mascot', 'challenge+=0.4');
 }
 
 function buildVerdictEntrance(gsap, panel, finish) {
@@ -112,7 +174,10 @@ function buildVerdictEntrance(gsap, panel, finish) {
   if (versus) tl.from(versus, { opacity: 0, duration: 0.12, clearProps: 'opacity' }, 'verdict+=0.27');
   tl.addLabel('truth', 'verdict+=0.3');
   if (comparison[1]) tl.from(comparison[1], {
-    y: 6, opacity: 0, duration: 0.22, clearProps: clearMotion()
+    // Unseal the actual choice after the prediction. The short mask is scoped
+    // to published content; controls and the server's eight-second beat stay put.
+    x: 8, clipPath: 'inset(0 100% 0 0)', opacity: 0,
+    duration: 0.22, clearProps: clearMotion()
   }, 'truth');
   tl.addLabel('consequence', 'verdict+=0.46');
   const delta = panel.querySelector('.spotlight-result .delta');
@@ -123,7 +188,12 @@ function buildVerdictEntrance(gsap, panel, finish) {
   if (reaction) tl.from(reaction, {
     y: 5, opacity: 0, duration: 0.2, clearProps: clearMotion()
   }, 'consequence+=0.05');
-  addMascotHop(tl, panel.querySelector('.result-devil'), 'mascot', 'verdict+=0.08');
+  const mascot = panel.querySelector('.result-devil');
+  if (panel.querySelector('.verdict.correct')) {
+    addMascotCelebration(tl, mascot, 'mascot', 'verdict+=0.08');
+  } else if (panel.querySelector('.verdict.incorrect')) {
+    addMascotDoubletake(tl, mascot, 'mascot', 'verdict+=0.08');
+  }
 }
 
 function buildFinaleEntrance(gsap, panel, finish) {
@@ -143,7 +213,8 @@ function buildFinaleEntrance(gsap, panel, finish) {
     rotation: -14, scale: 0.94, opacity: 0, duration: 0.24,
     ease: 'back.out(1.5)', clearProps: clearMotion()
   }, 'finale+=0.16');
-  addMascotHop(tl, panel.querySelector('.final-devil'), 'mascot', 'finale+=0.08');
+  addMascotBow(tl, panel.querySelector('.final-devil'), 'mascot-bow', 'finale+=0.08');
+  addMascotCelebration(tl, panel.querySelector('.final-devil'), 'mascot-cheer', 'finale+=0.65');
 }
 
 function buildScreenEntrance(gsap, root, finish) {
@@ -155,6 +226,7 @@ function buildScreenEntrance(gsap, root, finish) {
   if (skipped) {
     const tl = gsap.timeline({ onComplete: finish });
     tl.from(skipped, { y: 6, opacity: 0, duration: 0.2, ease: 'power3.out', clearProps: clearMotion() });
+    addMascotBow(tl, skipped.querySelector('.result-devil'), 'mascot', '+=0.04');
     return;
   }
   const finalScreen = root.querySelector('.summary');
@@ -232,8 +304,13 @@ function buildScreenEntrance(gsap, root, finish) {
     }
   }
 
-  const mascot = root.querySelector('.phase-devil, .lobby-devil, .result-devil');
-  addMascotHop(tl, mascot, 'mascot', 'screen+=0.04');
+  const lobbyMascot = root.querySelector('.lobby-devil');
+  const phaseMascot = root.querySelector('.phase-devil');
+  const phasePose = phaseMascot?.getAttribute('data-pose');
+  if (lobbyMascot) addMascotBow(tl, lobbyMascot, 'mascot-welcome', 'screen+=0.04');
+  else if (phaseMascot && phasePose === 'peek') {
+    addMascotCurious(tl, phaseMascot, 'mascot-curious', 'screen+=0.04');
+  } else addMascotHop(tl, phaseMascot || root.querySelector('.result-devil'), 'mascot', 'screen+=0.04');
 }
 
 export function animateHome(root) {

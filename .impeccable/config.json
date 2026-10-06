@@ -31,5 +31,12 @@
         "reason": "Agent review: DESIGN.md explicitly retains local Arial/Helvetica/system sans for compact native game controls, paired with Georgia invitation headlines and no remote fonts. These two matches do not identify a typography defect."
       }
     ]
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
   }
 }

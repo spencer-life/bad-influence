@@ -125,7 +125,7 @@ const mascotSources={stand:'/assets/devil-stand.webp',jump:'/assets/devil-jump.w
 const mascotDimensions={stand:'width="1145" height="1374"',jump:'width="1215" height="1295"',peek:'width="1536" height="1024"'};
 function mascotArt(pose='stand',className=''){
   const key=pose==='peek'?'peek':pose==='jump'?'jump':'stand';
-  return `<span class="mascot-art ${className}" aria-hidden="true"><img src="${mascotSources[key]}" ${mascotDimensions[key]} alt="" decoding="async"></span>`;
+  return `<span class="mascot-art ${className}" data-pose="${key}" aria-hidden="true"><img src="${mascotSources[key]}" ${mascotDimensions[key]} alt="" decoding="async"></span>`;
 }
 function displayHeader() {
   const sound=audio.getState();
