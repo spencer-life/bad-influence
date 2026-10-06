@@ -63,6 +63,25 @@ The original handoff and QA boundary are preserved in `docs/starter/`.
 The archive's original screenshots and test reports remain historical evidence.
 Follow `AGENTS.md` and the inherited Git workflow for further work.
 
+## Local Impeccable refinement continuation
+
+Issue #25 records a complete local review of the nine requested refinement
+playbooks, with explicit project hook activation before UI edits. Setup values
+fit at narrow desktop boundaries, the tablet introduction reaches the name
+field sooner, and the exposure headline has a cleaner desktop composition.
+Correct gains/actual answers use muted evergreen while red remains the identity.
+A 220ms GSAP truth mask extends the existing ordered verdict entrance. The user
+selected Devil as host for Overdrive: invitation bow, curious prediction lean,
+exposure summons, distinct published win/loss reactions and final bow/cheer.
+The shell cache is v12; no dependency, backend, deck or audio change was made.
+See [the pass record](docs/qa-refine-local/refinement-review.md) and
+[QA](docs/QA.md) for current local evidence and retained choices.
+
+The two untracked Secretlint files were removed at the user's request; existing
+security checks and unrelated Codex configuration were preserved. The live
+release identity is recorded with the final delivery evidence. The audio release
+below remains the previous verified checkpoint.
+
 ## Delivered audio mix correction
 
 Issue #23 addresses an Edge playtest reporting inaudible music and faint lock

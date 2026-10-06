@@ -59,6 +59,21 @@ function saveScreenshot(who, name, full = false) {
   browser(who, 'eval', "document.querySelector('.room-label')?.setAttribute('hidden','')");
   browser(who, 'screenshot', ...(full ? ['--full'] : []), resolve(shots, name));
 }
+function captureFlow(who, name) {
+  if (!process.env.QA_CAPTURE_FLOW) return;
+  browser(who, 'wait', '--fn', "!globalThis.gsap || !gsap.globalTimeline.getChildren(true,true,true).some(a=>a.isActive())");
+  const viewport=jsonEval(who, '({width:innerWidth,height:innerHeight})');
+  // Capture the real lobby layout without persisting its room code in evidence.
+  evaluate(who, "(() => {const el=document.querySelector('.join-code');if(el){el.dataset.qaCode=el.textContent;el.textContent='ABC234'}})()");
+  for (const [width,height] of [[1440,900],[320,800]]) {
+    browser(who, 'set', 'viewport', String(width), String(height));
+    evaluate(who, 'window.scrollTo(0,0)');
+    saveScreenshot(who, `${name}-${width}px.png`, true);
+  }
+  evaluate(who, "(() => {const el=document.querySelector('.join-code');if(el?.dataset.qaCode){el.textContent=el.dataset.qaCode;delete el.dataset.qaCode}})()");
+  browser(who, 'set', 'viewport', String(viewport.width), String(viewport.height));
+  evaluate(who, 'window.scrollTo(0,0)');
+}
 function checkStructure(who, label) {
   const duplicates = jsonEval(who, `(() => {const ids=[...document.querySelectorAll('[id]')].map(el=>el.id);return ids.filter((id,i)=>ids.indexOf(id)!==i)})()`);
   check(duplicates.length === 0, `${label} has unique DOM ids${duplicates.length ? ` (${duplicates.join(', ')})` : ''}`);
@@ -80,15 +95,29 @@ function armBatchMotionProbe(who) {
     gsap.timeline = function(vars) {
       const record = { marker: window.__batchMotionQA.marker, tweens: [], labels: {}, repeat: 0, duration: 0, totalDuration: 0, timeline: null, completionCleanup: null };
       const originalOnComplete = vars?.onComplete;
-      const timelineVars = record.marker === 'exposure-entry' && typeof originalOnComplete === 'function'
+      const timelineVars = ['exposure-entry', 'first-verdict', 'second-verdict'].includes(record.marker) && typeof originalOnComplete === 'function'
         ? { ...vars, onComplete: function(...args) {
-            const panel = document.querySelector('.exposure-curtain');
+            const panel = document.querySelector('.exposure-curtain, .batch-reveal');
             const lines = [...document.querySelectorAll('.exposure-line')];
+            const truth = document.querySelector('.guess-versus > div:last-child');
+            const mascots = [...(panel?.querySelectorAll('.mascot-art') || [])];
             originalOnComplete.apply(this, args);
             record.completionCleanup = {
               panelWasPresent: !!panel,
               panelOpacity: panel?.style.opacity || '',
               panelTransform: panel?.style.transform || '',
+              truth: truth ? {
+                connectedAfterComplete: truth.isConnected,
+                opacity: truth.style.opacity,
+                transform: truth.style.transform,
+                clipPath: truth.style.clipPath,
+              } : null,
+              mascots: mascots.map(node => ({
+                connectedAfterComplete: node.isConnected,
+                opacity: node.style.opacity,
+                transform: node.style.transform,
+                clipPath: node.style.clipPath,
+              })),
               lines: lines.map(line => ({
                 connectedAfterComplete: line.isConnected,
                 opacity: line.style.opacity || '',
@@ -160,7 +189,7 @@ try {
   browser('a', 'set', 'media', 'light', 'reduced-motion');
   browser('a', 'eval', "localStorage.removeItem('bad-influence:audio:music');localStorage.removeItem('bad-influence:audio:effects')");
   browser('a', 'reload'); browser('a', 'wait', '#entry-form');
-  if (recording) { browser('a', 'record', 'start', recording); recordingStarted = true; }
+  if (recording) { browser('a', 'record', 'start', recording, '--fps', '60', '--contact-sheet'); recordingStarted = true; }
   checkMascot('a', 'home'); checkMascot('a', 'wordmark logo', '#brand-home');
   const initial = jsonEval('a', `({reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,rounds:document.querySelector('#rounds').value,phaseSeconds:document.querySelector('#phase-seconds').value})`);
   check(initial.reduced, 'fresh home honors reduced-motion preference before interaction');
@@ -203,15 +232,36 @@ try {
   check(home390.width === 390 && home390.scrollWidth <= 390 && home390.formTop < home390.height && home390.nameBottom <= home390.height, `390px entry form and name field begin within the first fold (${JSON.stringify(home390)})`);
   browser('a','scrollintoview','#enter-room');check(jsonEval('a',`(() => {const r=document.querySelector('#enter-room').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()`),'390px primary entry action remains reachable by ordinary scrolling');
   evaluate('a','window.scrollTo(0,0)');saveScreenshot('a','home-390px.png',true);
+  browser('a', 'select', '#pack', 'after-hours');
+  for (const width of [768, 851, 1024, 1440]) {
+    browser('a', 'set', 'viewport', String(width), '900');
+    browser('a', 'select', '#phase-seconds', '60');
+    const setup = jsonEval('a', `(() => {
+      const ctx=document.createElement('canvas').getContext('2d');
+      const controls=[...document.querySelectorAll('.fields-row select')].map(el=>{
+        const style=getComputedStyle(el);ctx.font=style.font;
+        const text=el.selectedOptions[0].textContent;
+        return {text,width:el.getBoundingClientRect().width,needed:ctx.measureText(text).width+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+24};
+      });
+      return {controls,nameBottom:document.querySelector('#player-name').getBoundingClientRect().bottom,scrollWidth:document.documentElement.scrollWidth};
+    })()`);
+    check(setup.scrollWidth <= width && setup.controls.every(el => el.width >= el.needed), `${width}px setup displays full selected values without horizontal overflow (${JSON.stringify(setup)})`);
+    if (width === 768) check(setup.nameBottom <= 900, 'tablet introduction leaves the name field in the first viewport');
+    saveScreenshot('a', `home-timed-${width}px.png`, true);
+  }
+  browser('a', 'select', '#phase-seconds', '0');
   browser('a', 'set', 'media', 'light');
   browser('a', 'set', 'viewport', '1440', '900'); saveScreenshot('a', 'home-desktop.png', true);
 
   browser('a', 'fill', '#player-name', 'Avery'); browser('a', 'select', '#pack', 'mild'); browser('a', 'click', '#enter-room');
   waitFor('a', `document.querySelector('#start-game')`, 'host lobby');
   const code = jsonEval('a', `document.querySelector('.join-code').textContent.trim()`); privateRoomCode=code; assert.match(code, /^[A-Z2-9]{6}$/);
+  captureFlow('a','host-lobby');
   browser('b', 'set', 'media', 'light', 'reduced-motion'); browser('b', 'open', base); browser('b', 'set', 'viewport', '1440', '900'); browser('b', 'wait', '#tab-join'); browser('b', 'click', '#tab-join');
+  captureFlow('b','join-room');
   browser('b', 'fill', '#player-name', 'Blair'); browser('b', 'fill', '#room-code', code); browser('b', 'click', '#enter-room');
   waitFor('b', `document.querySelector('#accept-tone')`, 'guest lobby'); checkMascot('a', 'host lobby'); checkMascot('b', 'guest lobby');
+  captureFlow('b','guest-lobby');
   browser('a', 'reload'); browser('b', 'reload'); waitFor('a', `document.querySelector('#start-game')`, 'host seat restored'); waitFor('b', `document.querySelector('#accept-tone')`, 'guest seat restored');
   browser('b', 'set', 'media', 'light', 'reduced-motion');
   check(jsonEval('b', `matchMedia('(prefers-reduced-motion: reduce)').matches`), 'reduced-motion preference is active after guest seat restoration');
@@ -239,6 +289,7 @@ try {
   const questionsA = [jsonEval('a', `document.querySelector('#stage-title').innerText.trim()`)];
   const opts = [jsonEval('a', `[...document.querySelectorAll('.choice-text')].map(x=>x.innerText.trim())`)];
   browser('a', 'click', '#choice-0');
+  captureFlow('a','selected-answer');
   const beforeEffect = jsonEval('a', `__qaAudio.started`); browser('a', 'click', '#lock-choice');
   waitFor('a', `document.querySelector('#lock-choice')&&document.querySelector('#stage-title').innerText.trim()!==${JSON.stringify(questionsA[0])}`, 'Avery moves to question two');
   const afterEffect = jsonEval('a', `__qaAudio.started`);
@@ -248,6 +299,7 @@ try {
     waitFor('display', `document.querySelector('.display-label')`, 'read-only display');
   };
   await displayOpen(); checkMascot('display', 'read-only display question');
+  captureFlow('display','optional-display');
   function privateDisplay(label, expectedScores = { Avery: 100, Blair: 100 }, revealPublished = false) {
     const v = jsonEval('display', `({lock:!!document.querySelector('#lock-choice'),skip:!!document.querySelector('#skip-prompt'),own:!!document.querySelector('.own-answer'),enabled:[...document.querySelectorAll('input[name=choice]')].some(x=>!x.disabled),spot:!!document.querySelector('.spotlight-result'),review:!!document.querySelector('.review-all'),scores:[...document.querySelectorAll('.mini-player')].map(x=>x.innerText),text:document.querySelector('main').innerText})`);
     check(!v.lock&&!v.skip&&!v.own&&!v.enabled&&v.spot===revealPublished&&!v.review, `${label}: read-only display has no answer, prediction, or unpublished reveal controls`);
@@ -272,11 +324,13 @@ try {
     browser('a', 'click', '#choice-0'); browser('a', 'click', '#lock-choice');
   }
   waitFor('a', `document.querySelector('.batch-waiting')`, 'Avery seals all answers');
+  captureFlow('a','answers-sealed');
   const answerWaiting = jsonEval('a', `({progress:document.querySelector('.batch-progress')?.innerText,lock:!!document.querySelector('#lock-choice'),scores:[...document.querySelectorAll('.mini-player .number')].map(x=>x.innerText)})`);
   const blairWaiting = jsonEval('b', `({question:document.querySelector('#stage-title')?.innerText.trim(),progress:document.querySelector('.batch-progress')?.innerText})`);
   check(answerWaiting.progress.includes('answers')&&answerWaiting.progress.includes('5 / 5')&&!answerWaiting.lock&&answerWaiting.scores.every(x=>x.includes('100'))&&blairWaiting.question===questionsA[0]&&blairWaiting.progress.includes('0 / 5'), 'Avery finishes all answers while Blair remains on the first question');
   privateDisplay('Avery completed answers before Blair');
   const questionsB = []; const optsB = [];
+  setBatchMotionMarker('a','prediction-entry');
   for (let i=0;i<5;i++) {
     waitFor('b', `document.querySelector('#lock-choice')&&!document.querySelector('#lock-choice').disabled&&document.querySelector('.batch-progress')?.innerText.includes(${JSON.stringify(`${i} / 5`)})`, `Blair has an actionable answer at ${i} of 5`);
     check(jsonEval('b', `document.querySelector('.batch-progress')?.innerText.includes(${JSON.stringify(`${i} / 5`)})`), `Blair answer progress counts ${i} completed cards`);
@@ -289,9 +343,12 @@ try {
   waitFor('a',`document.querySelector('.batch-progress')?.innerText.includes('predictions')`,'prediction phase after all answers');
   waitFor('b',`document.querySelector('.batch-progress')?.innerText.includes('predictions')`,'guest prediction phase');
   browser('a','click','#stake-50');
+  check(batchMotionTimelines('a','prediction-entry').some(timeline=>Number.isFinite(timeline.duration)&&timeline.repeat!==-1&&timeline.tweens.some(tween=>tween.targets.some(target=>/phase-devil/.test(target))&&tween.vars.rotation<0)), 'prediction host performs a finite curious lean with the peeking pose');
+  check(jsonEval('a', `document.querySelector('.phase-devil').dataset.pose==='peek'&&!document.querySelector('.phase-devil').style.transform`), 'prediction host settles into its decorative peek pose without leftover movement');
   const fiftyPointHint=jsonEval('a', `document.querySelector('.lock-bar .fine')?.innerText||''`);
   check(fiftyPointHint.includes('Final when locked: no undo.')&&fiftyPointHint.includes('Right +50, wrong −50 points.'), `prediction phase updates its final-lock point risk when the stake changes (${JSON.stringify(fiftyPointHint)})`);
   browser('a','click','#stake-25');
+  captureFlow('a','prediction');
   const twentyFivePointHint=jsonEval('a', `document.querySelector('.lock-bar .fine')?.innerText||''`);
   check(twentyFivePointHint.includes('Right +25, wrong −25 points.'), `prediction guidance follows the selected stake before commitment (${JSON.stringify(twentyFivePointHint)})`);
   privateDisplay('prediction phase before first guess');
@@ -305,6 +362,7 @@ try {
     browser('a','click','#choice-2');browser('a','click','#stake-25');browser('a','click','#lock-choice');
   }
   waitFor('a',`document.querySelector('.batch-waiting')`,'Avery seals predictions');
+  captureFlow('a','predictions-sealed');
   const sealed=jsonEval('a',`({progress:document.querySelector('.batch-progress')?.innerText,lock:!!document.querySelector('#lock-choice'),spot:!!document.querySelector('.spotlight-result'),scores:[...document.querySelectorAll('.mini-player .number')].map(x=>x.innerText)})`);
   check(sealed.progress.includes('5 / 5')&&!sealed.lock&&!sealed.spot&&sealed.scores.every(x=>x.includes('100')),'Avery sees no result or score change while Blair is still predicting'); privateDisplay('Avery predictions sealed before Blair');
   evaluate('a',`(() => {window.__batchStationary={active:true,samples:0,violations:[]};const sample=()=>{const probe=window.__batchStationary;if(!probe?.active)return;const revealing=document.querySelector('.exposure-curtain,.batch-reveal');if(revealing){probe.samples++;for(const selector of ['main','.reveal-toolbar']){const el=document.querySelector(selector);if(!el)continue;const style=getComputedStyle(el);const values={transform:style.transform,translate:style.translate,rotate:style.rotate,scale:style.scale};const moved=values.transform!=='none'&&!/^matrix\\(1, 0, 0, 1, 0, 0\\)$/.test(values.transform)||values.translate!=='none'||values.rotate!=='none'||values.scale!=='none';if(moved)probe.violations.push({selector,values})}}requestAnimationFrame(sample)};requestAnimationFrame(sample)})()`);
@@ -331,6 +389,7 @@ try {
   check(exposureStyles?.panelWasPresent&&!exposureStyles.panelOpacity&&!exposureStyles.panelTransform&&exposureStyles.lines.length===2&&exposureStyles.lines.every(line=>!line.opacity&&!line.transform&&!line.clipPath),`completed exposure entrance clears inline styles on the original panel and headline nodes captured before app completion (${JSON.stringify(exposureStyles)})`);
   const pausedExposureSeconds=jsonEval('a',`Number(document.querySelector('#timer-value')?.innerText)`);
   browser('a','set','viewport','1440','900');saveScreenshot('a','exposure-paused-desktop.png');checkStructure('a','paused exposure');
+  captureFlow('a','exposure');
   waitFor('b',`document.querySelector('#pause-reveal')?.innerText.includes('Resume')`,'paused state shared to Blair');setBatchMotionMarker('a','first-verdict');setBatchMotionMarker('b','reduced-first-verdict');browser('b','click','#pause-reveal');
   waitFor('a',`document.querySelector('#pause-reveal')?.innerText.includes('Pause')`,'Blair resumes exposure');
   const exposureResumedAt=Date.now();
@@ -346,6 +405,10 @@ try {
   check(firstVerdictTweens.some(tween=>tween.targets.some(target=>target==='stage-title'||/#stage-title/.test(target)))&&firstVerdictTweens.some(tween=>tween.targets.some(target=>/guess-versus/.test(target))),`verdict stages its headline and answer comparison (${JSON.stringify(firstVerdictTweens)})`);
   check(firstVerdictTweens.some(tween=>tween.targets.some(target=>/delta/.test(target)))&&firstVerdictTweens.some(tween=>tween.targets.some(target=>/verdict/.test(target))),`verdict separately reveals points and reaction copy (${JSON.stringify(firstVerdictTweens)})`);
   const firstVerdictTimelines=batchMotionTimelines('a','first-verdict');
+  const truthCleanup=jsonEval('a', `window.__batchMotionQA.timelines.find(item=>item.marker==='first-verdict'&&item.completionCleanup)?.completionCleanup.truth`);
+  check(truthCleanup?.connectedAfterComplete && !truthCleanup.opacity && !truthCleanup.transform && !truthCleanup.clipPath, `completed truth reveal clears its original connected node’s mask, transform and opacity (${JSON.stringify(truthCleanup)})`);
+  const correctMascots=jsonEval('a', `window.__batchMotionQA.timelines.find(item=>item.marker==='first-verdict'&&item.completionCleanup)?.completionCleanup.mascots||[]`);
+  check(correctMascots.length>0&&correctMascots.every(node=>node.connectedAfterComplete&&!node.transform&&!node.opacity&&!node.clipPath), 'correct-verdict host clears motion on its original connected artwork');
   const stagedStarts=['stage-title','guess-versus-child-1','guess-versus-child-3','delta','verdict'].map(needle=>firstVerdictTimelines.flatMap(timeline=>timeline.tweens).find(tween=>tween.targets.some(target=>target.includes(needle)))?.startTime);
   check(stagedStarts.every((time,i)=>Number.isFinite(time)&&(i===0||stagedStarts[i-1]<time)),`verdict reveals headline, prediction, actual choice, points, and reaction at distinct ordered times (${JSON.stringify(stagedStarts)})`);
   check(firstVerdictTweens.every(tween=>!tween.targets.some(target=>target==='main'||/reveal-toolbar/.test(target))),`verdict entrance leaves the main screen and sticky playback bar stationary (${JSON.stringify(firstVerdictTweens)})`);
@@ -354,6 +417,7 @@ try {
   check(firstVerdictTimelines.length>0&&firstVerdictTimelines.every(timeline=>timeline.repeat!==-1&&Number.isFinite(timeline.duration)&&timeline.duration>0),`verdict entrance uses finite motion timelines`);
   let first=jsonEval('a',`({step:document.querySelector('.reveal-step')?.innerText.trim(),question:document.querySelector('.reveal-question')?.innerText.trim(),player:document.querySelector('.spotlight-player strong')?.innerText.trim(),delta:document.querySelector('.delta')?.innerText.trim(),scores:[...document.querySelectorAll('.mini-player')].map(x=>x.innerText)})`);
   check(first.step.startsWith('1 of 2')&&first.question===questionsA[0]&&first.player.includes('Avery')&&first.delta==='+25 pts','first automatic spotlight publishes Avery’s correct +25 prediction');
+  captureFlow('a','correct-verdict');
   check(first.scores.some(x=>/Avery/.test(x)&&/125 pts/.test(x))&&first.scores.some(x=>/Blair/.test(x)&&/100 pts/.test(x)),'first verdict changes only Avery’s score');
   privateDisplay('first verdict', { Avery: 125, Blair: 100 }, true);
   const paused=jsonEval('a',`({step:document.querySelector('.reveal-step')?.innerText.trim(),timer:Number(document.querySelector('#timer-value')?.innerText),question:document.querySelector('.reveal-question')?.innerText.trim()})`);
@@ -375,6 +439,7 @@ try {
   check(restored.step===paused.step&&restored.question===paused.question&&restored.timer<=paused.timer&&restored.timer>0,'Blair refresh restores the same paused beat without resetting the deadline');
   const beatResumedAt=Date.now();setBatchMotionMarker('a','resume-same-verdict');browser('b','click','#pause-reveal');waitFor('a',`document.querySelector('#pause-reveal')?.innerText.includes('Pause')`,'Blair resumes first verdict');
   check(batchMotionCalls('a','resume-same-verdict').length===0,'resuming the same verdict does not replay its entrance');
+  setBatchMotionMarker('a','second-verdict');
   waitFor('a',`document.querySelector('.reveal-step')?.innerText.trim().startsWith('2 of 2')`,'first result deadline expires automatically',12_000);
   const beatElapsed=Date.now()-beatResumedAt;
   check(paused.timer>0&&beatElapsed>=Math.max(0,(paused.timer-2)*1000)&&beatElapsed<paused.timer*1000+3000,`spotlight advances on its resumed server deadline (${beatElapsed}ms, ${paused.timer}s remained)`);
@@ -383,6 +448,18 @@ try {
   check(second.step.startsWith('2 of 2')&&second.question===questionsA[0]&&second.player.includes('Blair')&&second.delta==='−25 pts'&&second.guess===opts[0][1]&&second.actual===opts[0][0]&&second.prior===2,'second automatic spotlight publishes Blair’s current incorrect prediction only');
   check(second.scores.some(x=>/Avery/.test(x)&&/125 pts/.test(x))&&second.scores.some(x=>/Blair/.test(x)&&/75 pts/.test(x)),'second verdict changes only Blair’s score by −25');
   log.push('Verdict 2/10: Blair incorrect −25.');
+  browser('a','wait','--fn', "!gsap.globalTimeline.getChildren(true,true,true).some(a=>a.isActive())");
+  const wrongMascots=jsonEval('a', `window.__batchMotionQA.timelines.find(item=>item.marker==='second-verdict'&&item.completionCleanup)?.completionCleanup.mascots||[]`);
+  check(wrongMascots.length>0&&wrongMascots.every(node=>node.connectedAfterComplete&&!node.transform&&!node.opacity&&!node.clipPath), 'incorrect-verdict host clears motion on its original connected artwork');
+  const correctHost=firstVerdictTweens.filter(tween=>tween.targets.some(target=>/result-devil/.test(target)));
+  const wrongHost=batchMotionCalls('a','second-verdict').filter(tween=>tween.targets.some(target=>/result-devil/.test(target)));
+  check(correctHost.some(tween=>tween.vars.y<0)&&wrongHost.some(tween=>tween.vars.x<0)&&wrongHost.some(tween=>tween.vars.x>0), 'published correct and incorrect verdicts trigger distinct host hop and double-take reactions');
+  if (process.env.QA_CAPTURE_FLOW) {
+    browser('a','click','#pause-reveal');
+    waitFor('a',`document.querySelector('#pause-reveal')?.innerText.includes('Resume')`,'pause incorrect verdict for screen review');
+    captureFlow('a','incorrect-verdict');
+    browser('a','click','#pause-reveal');
+  }
   let score={Avery:125,Blair:75};
   for(let index=2;index<10;index++){
     if(index===9)setBatchMotionMarker('a','tenth-verdict');
@@ -415,6 +492,7 @@ try {
   const mobileHistory=jsonEval('a',`(() => {const summary=document.querySelector('.summary').getBoundingClientRect();const cards=[...document.querySelectorAll('.review-card')];return {width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,summaryLeft:summary.left,summaryRight:summary.right,cardCount:cards.length,open:cards.filter(card=>card.open).length}})()`);
   check(mobileHistory.width===390&&mobileHistory.scrollWidth<=390&&mobileHistory.cardCount===5,`390px mobile final history fits the viewport and retains all five question summaries (${JSON.stringify(mobileHistory)})`);
   saveScreenshot('a','final-history-390px.png',true);
+  captureFlow('a','final-standings');
   browser('a','focus','.review-card:first-of-type summary');browser('a','press','Enter');
   const firstHistory=jsonEval('a',`(() => {const card=document.querySelector('.review-card');return {open:card.open,text:card.innerText,focus:document.activeElement===card.querySelector('summary')}})()`);
   check(firstHistory.open&&firstHistory.focus&&/Actual choices:/.test(firstHistory.text),`keyboard opens the first mobile history item and exposes its verdict details`);

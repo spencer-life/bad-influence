@@ -3,6 +3,30 @@
 Current continuation checks use the actual implementation, rather than the
 archive's previous results. The original evidence is preserved in `starter/`.
 
+## Complete local Impeccable refinement review
+
+Issue #25 covers all nine requested refinement playbooks. The
+[pass-by-pass review](qa-refine-local/refinement-review.md) records implemented
+changes, intentionally retained Bolder treatments, and the user-selected Devil
+as host Overdrive direction.
+Project hooks were explicitly enabled before editing; the CSS callback and
+Stop pass produced no remaining deterministic findings. Existing narrow
+exceptions were preserved and no new suppression was added.
+
+Setup controls retain their full values at 768, 851, 1024 and 1440px. The tablet
+name field begins within the first viewport, and the exposure headline composes
+in two lines on desktop. Correct results have distinct evergreen emphasis;
+the actual answer gets a short GSAP mask after the prediction. The host bows into
+the lobby, leans into predictions, summons exposure, reacts differently to right
+and wrong guesses, and takes a final bow. Native controls,
+privacy, sticky playback, reduced motion and the previous audio mix are retained.
+
+The [complete local game](qa-refine-local/browser-game.md) passes 184 checks and
+the [timed motion suite](qa-refine-motion-local/browser-motion.md) passes 83, alongside
+73 application tests, 27 repository tests, CI and security. Independent source
+and rendered reviews are recorded with the evidence. See the release evidence
+for the deployed identity and verification when delivery completes.
+
 ## Game audio levels
 
 Issue #23 follows an Edge playtest that heard faint lock feedback and no music
