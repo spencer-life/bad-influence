@@ -35,11 +35,14 @@ Load the relevant route before its operation:
 | GitHub settings or CI access | [Repository safeguards](docs/repository-setup.md) |
 | Project-guidance or template refresh | [Selective adaptation](docs/project-adaptation.md) |
 
-## CI (Ketabot)
+## Active hosted CI and Muse fallback
 
-The `.github/workflows/ci.yml` workflow is retired (renamed to `ci.yml.retired`)
-while GitHub Actions minutes are tight. Do not re-add or re-enable it without
-Spencer's explicit approval.
+The active `.github/workflows/ci.yml` runs on pull requests and supports manual
+`workflow_dispatch`. Retain its required `core / ci` and `security / security`
+checks from GitHub Actions. Hosted PR CI remains active pending a verified
+replacement that satisfies the full check contract and effective protection.
+Local evidence or a Muse report does not replace these required hosted contexts.
+Changing or retiring workflows requires separate explicit owner approval.
 
 Ketabot (Spencer's Muse assistant) is fallback when the coding executor cannot
 execute or lacks required coverage. Trusted evidence for the exact head and
