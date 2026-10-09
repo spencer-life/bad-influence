@@ -3,15 +3,16 @@
 ## Standing policy
 
 For authorized repository work, track an issue, make coherent commits, push
-reviewable progress, create/update a PR, merge routine changes after relevant
-checks and effective safeguards pass, then confirm delivery and clean up.
+reviewable progress and create/update a PR within scope. KETA reviews current-head
+evidence and blockers, then requests specific user merge approval. After an
+approved merge, confirm delivery and clean up.
 Bad Influence is hosted at `spencer-life/bad-influence`; local commits or an open
 PR are useful checkpoints, not completed remote delivery. Use [issues](issues.md)
 for a durable fallback when GitHub is unavailable.
 
-Preserve unfinished changes, worktrees and owning branches. Ask only about an
-unresolved material choice: destructive loss of undelivered work, new deployment
-scope, significant live-service effects or changed access/safeguards. Existing
+Preserve unfinished changes, worktrees and owning branches. Apart from specific
+merge approval, ask only about an unresolved material choice: destructive loss of
+undelivered work, new deployment scope, significant live-service effects or changed access/safeguards. Existing
 session authorization persists; credentials alone do not authorize an action.
 Never bypass protection, required reviews/checks or tool approvals.
 
@@ -62,3 +63,13 @@ authority, and do not add a duplicate dependency-update bot. Review intentional
 manifest/lock/tool changes and run affected checks; preserve pins and package
 ownership. Unrelated releases, branch sweeps, settings changes and background
 automation remain outside an ordinary task's delivery scope.
+
+## KETA merge approval
+
+KETA reviews evidence for the current full PR head SHA, the intended diff/base,
+required core/security/specialist coverage, unresolved findings, conversations,
+reviews and effective protection. KETA reports remaining blockers and asks the
+user for specific merge approval identifying the repository, PR, head SHA and
+any stack layers. Routine automatic merging is not authorized by a green check,
+a Muse report or this guidance. Recheck the head and blockers before executing
+an approved merge; a changed head needs renewed review and approval.

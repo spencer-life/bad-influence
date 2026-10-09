@@ -34,7 +34,39 @@ exports remain available in later tasks. Follow [secrets](secrets.md).
 
 Without GitHub access, finish authorized local work and preserve a tracked work
 item and exact handoff; [issues](issues.md) defines publication recovery. Without
-a shell or browser, prepare reviewable changes and report execution as unrun.
+a shell or browser, prepare reviewable changes and report execution as unavailable.
 Do not invent current implementation, deployment or test results. Relevant
 commands and limits are in [README](../README.md), [stack validation](stacks.md#validation-and-release)
 and [QA](QA.md).
+
+## Executor-owned validation
+
+The coding executor runs applicable checks in its own environment, including
+local Codex and Codex Cloud, using repository mise tasks. Inspect the changed
+area and current task definitions to select core, security and specialist
+coverage; `mise run ci` alone does not imply `mise run security` or browser,
+asset, database or integration coverage. Preserve project-specific gates.
+
+Use Muse as fallback only when the executor cannot execute or lacks required
+coverage. Do not duplicate a check when trusted evidence covers the exact full
+commit SHA, required check contract, inputs and environment. Record the evidence
+source and covered tasks; rerun after relevant changes or when evidence is stale,
+incomplete or untrusted. For uncommitted work, record the base SHA and diff/tree
+identity; that result cannot establish a later committed PR head's status.
+
+Report each check as **passed**, **failed**, **skipped**, **unavailable**, or
+**intentionally inapplicable**, with its command, revision, coverage, reason and
+remaining blocker. Skipped or unavailable coverage is never a full PASS.
+An intentionally inapplicable check needs a documented scope reason.
+Local CI PASS is neither security clearance nor merge eligibility: required
+GitHub checks, reviews, protection, unresolved findings and other safeguards
+remain independent gates. Preserve manual-only and intentionally retired Actions;
+propose workflow or settings changes separately rather than disabling gates.
+
+Muse's aggregate **PASS / FAIL / INCOMPLETE** status must retain the per-check
+outcomes above. PASS requires trusted passed evidence for every applicable
+required check. FAIL means an executed check failed. INCOMPLETE means required
+coverage is missing, skipped or unavailable, even if executed checks passed;
+it is distinct from failed execution and never means merge ready. Any failed
+checks and missing coverage must both remain visible. Recheck the full head SHA
+before running and invalidate evidence if the head or check contract changes.
