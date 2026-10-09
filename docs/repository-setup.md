@@ -50,3 +50,18 @@ authorized operation through the existing CLI; [README](../README.md#deploy)
 and [secrets](secrets.md) own those boundaries. [SECURITY.md](../SECURITY.md)
 defines private reporting. Do not run initialization again over the customized
 application or regenerate template metadata to disguise documentation changes.
+
+## Local evidence and hosted safeguards
+
+Executor-owned validation and Muse fallback follow the environment guidance.
+Local evidence does not replace a required GitHub check or its expected app
+source. Preserve existing check names, workflows and protection; proposing a
+status-publishing bridge or reduced hosted execution is a separate phase requiring
+review of exact-SHA attestation, trust boundaries and failure behavior.
+Do not disable required workflows based on local PASS or an arbitrary PR comment.
+
+Inspect the effective Renovate configuration as well as app access: the shared
+catalog preset enables some automerge rules, while the template overrides them
+off. Flag inherited/effective automerge discrepancies for user review; do not
+change bot configuration or settings as part of a guidance refresh. Bot authority
+must be reconciled with the KETA approval policy before relying on it.

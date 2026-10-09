@@ -8,7 +8,7 @@ local GSAP runtime and Cloudflare Worker with SQLite Durable Objects.
 - Inspect current work and the relevant implementation before changing it.
   Preserve unfinished edits and continue on the branch that owns the task.
 - Carry authorized work through validation and routine delivery. Resolve routine
-  choices; ask only about material uncertainty or genuine blockers.
+  choices; ask for specific merge approval, material uncertainty or genuine blockers.
 - Keep secrets, credentials and private room state out of commits, logs and chat.
   Accepted actions require durable commit; keep API responses and tokens out of
   HTTP/service-worker caches. Seat credentials use existing localStorage recovery.
@@ -41,7 +41,19 @@ The `.github/workflows/ci.yml` workflow is retired (renamed to `ci.yml.retired`)
 while GitHub Actions minutes are tight. Do not re-add or re-enable it without
 Spencer's explicit approval.
 
-Ketabot (Spencer's Muse assistant) monitors pushes and pull requests and runs
-the repo's `mise run ci` checks on its own machine, reporting pass/fail in
-chat with the failing output when something breaks. That run never pushes or
-merges anything. Wait for its report before merging a PR.
+Ketabot (Spencer's Muse assistant) is fallback when the coding executor cannot
+execute or lacks required coverage. Trusted evidence for the exact head and
+check contract avoids duplicate runs. It reports PASS, FAIL or INCOMPLETE with
+explicit per-check coverage; INCOMPLETE never means merge ready. It never pushes
+or merges. KETA reviews current-head evidence and blockers before requesting
+specific user merge approval.
+
+## Local-first checks and merge review
+
+The coding executor runs applicable repository mise checks in its own environment
+(local or cloud); Muse covers execution or coverage gaps. Follow
+[executor-owned validation](docs/environments.md#executor-owned-validation) for
+exact-revision evidence and passed/failed/skipped/unavailable/intentionally
+inapplicable reports. Local CI PASS is not security clearance or merge eligibility.
+KETA reviews current-head evidence and blockers, then asks for specific user
+merge approval under [the Git workflow](docs/git-workflow.md#keta-merge-approval).
