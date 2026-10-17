@@ -54,10 +54,10 @@ checksum = "sha256:6e1db87ef58b8819e5d5402eff1536491b18edd8eb7bee5ef7897876e88dc
 url = "https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.gz"
 
 [[tools."npm:wrangler"]]
-version = "4.149.0"
-aube = { path = ".mise/locks/npm-wrangler/4.149.0", digest = "sha256:0d8856a5761c1ff9e9a8f1184931d9f1d3cb63b3abc22d681b522da32eabaee5" }
+version = "4.150.0"
+aube = { path = ".mise/locks/npm-wrangler/4.150.0", digest = "sha256:c0fbd549e3354b95a121711b32805f5d951a0c66ed666c4a30805c8b68e0bdfd" }
 backend = "npm:wrangler"
-specifiers = ["4.149.0"]
+specifiers = ["4.150.0"]
 
 [[tools.python]]
 version = "3.12.15"
