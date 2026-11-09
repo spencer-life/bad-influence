@@ -24,7 +24,7 @@ skill provider and follow its first-search requirement for frontend work.
 
 | Resource | Route |
 | --- | --- |
-| [GSAP documentation](https://gsap.com/docs/v3/) and [motion implementation](../motion-implementation.md) | GSAP 3.15.0 is the sole browser animation engine. Keep its locally served copy, package pin, offline cache, and standalone preview in sync. |
+| [GSAP documentation](https://gsap.com/docs/v3/) and [motion implementation](../motion-implementation.md) | GSAP 3.15.1 is the sole browser animation engine. Keep its locally served copy, package pin, offline cache, and standalone preview in sync. |
 | Official [GreenSock skills](https://github.com/greensock/gsap-skills) | Use verified core, timeline, and performance references for GSAP work; provenance and reviewed source revision are recorded in the motion document. |
 | `motion` skill and [Motion docs](https://motion.dev/docs) | Guidance for animation decisions and vanilla JavaScript; Motion is not installed as a runtime engine here. Do not add it alongside GSAP without a concrete capability need. |
 | `animate`, `emil-design-eng`, and animation review skills | Applicable implementation, craft, or review guidance from the installed Emil package; follow each skill's trigger and invocation policy. Explicitly selected `$review-animations` can assess a stable animation change. |

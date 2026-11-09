@@ -1,6 +1,6 @@
 # Motion implementation and guidance
 
-The user explicitly requested GSAP, Motion and animation skills. GSAP 3.15.0
+The user explicitly requested GSAP, Motion and animation skills. GSAP 3.15.1
 is the single animation engine for this vanilla-JavaScript game. Its timelines
 coordinate phase entrances, staggered question/choice/result content, a finite
 mascot crouch/hop/landing sequence, waiting-panel peeks and the final standings.
@@ -53,7 +53,7 @@ changing the mix; oscillator creation alone does not establish useful output.
 dependency lifecycle scripts. `public/vendor/gsap.min.js` is an unchanged copy of
 that package's `dist/gsap.min.js`, with the upstream copyright/license header.
 GSAP is distributed under its [standard license](https://gsap.com/standard-license/),
-not the repository's application license. The asset is 72,927 bytes before HTTP
+not the repository's application license. The asset is 73,357 bytes before HTTP
 compression. No CDN request is needed during play. The unchanged UMD distribution loads as a
 classic script at the end of the HTML body, before the deferred application
 module executes. Importing it as an ES module would invoke strict-mode rules
@@ -63,7 +63,7 @@ After changing the pinned version, run `aube install`, then `aube run vendor:gsa
 The build checks that the committed browser asset matches the installed pinned
 package before copying the shell. The app check/test/build tasks depend on one
 `app:install` task with a frozen lockfile, so the existing template's CI entrypoint
-also works on a clean checkout. The version-twelve service-worker shell caches GSAP, audio and the reaction module,
+also works on a clean checkout. The version-fourteen service-worker shell caches GSAP, audio and the reaction module,
 and `scripts/make-preview.py` embeds it into the offline standalone HTML.
 
 ## Skills actually applied
