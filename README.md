@@ -43,7 +43,7 @@ hidden tabs go silent. No phone or shared speaker is required.
 Screens slide into each new phase. The devil mascot hops and peeks across the
 game, with richer red accents, lock-in feedback and animated results.
 Reduced-motion preferences remove movement and celebration while
-keeping the game readable and playable. GSAP 3.15.0 timelines coordinate screen slides,
+keeping the game readable and playable. GSAP 3.15.1 timelines coordinate screen slides,
 staggered choices, mascot hops and reveals; CSS handles simple control feedback.
 The pinned GSAP core is served locally, with no remote animation scripts. The compact mascot artwork is served
 locally and included in the offline demo and app-shell cache.

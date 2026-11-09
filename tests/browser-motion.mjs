@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+const expectedGsapVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).dependencies.gsap;
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:8791';
 const out = resolve(process.env.QA_OUT || 'docs/qa-motion-local');
@@ -181,7 +183,7 @@ try {
   browser('a', 'set', 'viewport', '1440', '900');
   browser('a', 'wait', '#entry-form');
   const gsapInfo = jsonEval('a', `({version:window.gsap?.version ?? null, timeline:typeof window.gsap?.timeline, asset:performance.getEntriesByType('resource').some(entry=>new URL(entry.name).pathname.endsWith('/vendor/gsap.min.js'))})`);
-  check(gsapInfo.version === '3.15.0' && gsapInfo.timeline === 'function', `pinned local GSAP 3.15.0 engine and timeline API load (${JSON.stringify(gsapInfo)})`);
+  check(gsapInfo.version === expectedGsapVersion && gsapInfo.timeline === 'function', `pinned local GSAP ${expectedGsapVersion} engine and timeline API load (${JSON.stringify(gsapInfo)})`);
   check(gsapInfo.asset, 'GSAP is served from the app-local vendor asset');
   armAnimationProbe('a');
   waitForMotionIdle('a', 'finite home welcome animation completes');

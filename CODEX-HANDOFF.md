@@ -34,7 +34,7 @@ Incomplete cards expire privately without scoring; fully sealed cards survive.
 Classic clients and stored rooms retain the original 4/8/12-round rules, clocks
 and Continue controls. The additive room schema remains version 1.
 
-Locally served GSAP 3.15.0 is still the sole animation engine. Finite timelines
+Locally served GSAP 3.15.1 is still the sole animation engine. Finite timelines
 run once per personal question, exposure or published verdict, with scoped
 cleanup and live reduced-motion cancellation. CSS handles simple control feedback.
 Native Web Audio adds original synthesized music during answer/prediction,

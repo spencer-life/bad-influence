@@ -2,7 +2,7 @@
 
 ## Established stack
 
-The browser is plain HTML, CSS and JavaScript in `public/`. GSAP 3.15.0 is its
+The browser is plain HTML, CSS and JavaScript in `public/`. GSAP 3.15.1 is its
 sole third-party runtime package, pinned in `package.json` and `pnpm-lock.yaml`.
 It is served from `public/vendor/`, cached with the app shell and embedded in the
 standalone preview. Keep the pinned package and vendor copy synchronized using
