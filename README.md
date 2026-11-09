@@ -55,7 +55,7 @@ browser and never appear in invite URLs or API caches.
 
 ## Develop
 
-Use the pinned mise toolchain (Node 24.21.0, Aube 2.6.0, Wrangler 4.143.0).
+Use the pinned mise toolchain (Node 26.13.0, Aube 2.9.0, Wrangler 4.158.0).
 Review `mise.toml`, then:
 
 ```sh
