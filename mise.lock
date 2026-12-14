@@ -100,7 +100,7 @@ url = "https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-x64.tar.gz"
 
 [[tools."npm:wrangler"]]
 version = "4.158.0"
-aube = { path = ".mise/locks/npm-wrangler/4.158.0", digest = "sha256:e9e13f2f98ac9202cd03dcabcd91d18fa1b50c5ff3e4e758534fad04bb0922d0" }
+aube = { path = ".mise/locks/npm-wrangler/4.158.0", digest = "sha256:77905b85d8c28312eb63a7c7182bc4d9374974e8142aef1cc314e50edca712d2" }
 backend = "npm:wrangler"
 specifiers = ["4.158.0"]
 
