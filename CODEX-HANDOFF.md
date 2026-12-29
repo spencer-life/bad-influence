@@ -187,8 +187,8 @@ The live local-vendor GSAP asset matches the reviewed dependency byte-for-byte.
 Reports are in `docs/qa-gsap-game-local/`, `docs/qa-gsap-motion-local/`,
 `docs/qa-gsap-game-deployed/` and `docs/qa-gsap-motion-deployed/`.
 The regenerated standalone preview also completed four rounds without errors.
-PR #12 delivers issue #11; all fourteen requested Emil skills and their resources
-are installed in `.agents/skills/`. GSAP is the sole installed animation engine;
+PR #12 delivered the earlier Emil package set for issue #11. See
+[skill discovery](docs/skills.md) for current guidance. GSAP is the sole animation engine.
 Motion/animate/Emil guidance was applied. Request-busy buttons update in place,
 preserving phase entrances; real state replacement and reduced motion revert
 the active context. A local 24-second multiplayer recording is

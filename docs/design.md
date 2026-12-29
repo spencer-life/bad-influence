@@ -7,8 +7,7 @@ The prompt stays central; answer choices are large native controls. See
 [DESIGN.md](../DESIGN.md), [PRODUCT.md](../PRODUCT.md), and the
 [motion implementation](motion-implementation.md) for project truth.
 
-Use Impeccable as the default design workflow when its skill is available and
-fits the task. Keep the current design identity and behavior. Small refinements
+Use the shared Impeccable guide for critique or redesign when available. Keep the current design identity and behavior. Small refinements
 start from the existing screens and design context. For future substantial new
 UI or a redesign, create or extend editable Figma work first when write access
 is available; otherwise record the limitation and reviewable fallback. This
