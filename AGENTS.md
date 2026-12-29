@@ -12,8 +12,9 @@ local GSAP runtime and Cloudflare Worker with SQLite Durable Objects.
 - Keep secrets, credentials and private room state out of commits, logs and chat.
   Accepted actions require durable commit; keep API responses and tokens out of
   HTTP/service-worker caches. Seat credentials use existing localStorage recovery.
-- Select relevant skills through [skill discovery](docs/skills.md); load only
-  task-specific details. Before substantive JS/TS work, run `intent list` and
+- Select [skills](docs/skills.md) from the task automatically. Use the local
+  GSAP guides for game timelines and shared design skills for UI work.
+  Before substantive JS/TS work, run `intent list` and
   follow [dependency guidance](docs/stacks.md#dependency-guidance).
 - Use or reuse an issue, make coherent commits and batch useful pushes.
   Complete applicable checks, confirm the merge and clean up only delivered work

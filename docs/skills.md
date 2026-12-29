@@ -1,86 +1,43 @@
 # Discover and use Bad Influence skills
 
-Skills provide task-specific instructions and resources. Start with available
-metadata from the session, repository `.agents/skills`, user `~/.agents/skills`,
-and configured legacy/plugin roots. Do not scan unrelated home directories. Use
-metadata and task context to choose only skills that materially improve the
-work. Load the full `SKILL.md` and only the supporting references needed for the
-current task before following a skill. Prefer a useful skill already available in
-the project, session, or machine. The project tracks the reviewed Vercel guideline
-skill and fourteen Emil skills; preserve their resources, licenses and invocation
-settings. [Design resources](design/resources.md) owns their UI/motion triggers;
-[motion implementation](motion-implementation.md) records source revisions and
-GSAP/Motion fallbacks. Installed native/framework skills do not imply those stacks.
+Choose skills from the task without asking the user for a skill name. Inspect
+the session and project metadata, then load only the matching guide and the
+references it requires. Check the selected source when names overlap. Use one
+provider per capability. Respect host restrictions, disabled packages and
+the owner's existing controls.
 
-Use available `astra-orchestrator` guidance for substantive repository work and
-`guidance-audit` for changed instructions within the current session's delegation
-and audit scope. Aube and mise skills apply to their existing tool ownership;
-`agent-browser` and `local-preview` apply to real browser/preview work. Missing
-personal skills do not justify installing another framework or blocking useful
-work; use supported commands and official documentation, stating material gaps.
+## Choose the guide
 
-For tasks needing an integration, inspect relevant connected plugin/MCP capabilities.
-Prefer relevant [Vercel plugin](https://vercel.com/plugin) skills and knowledge
-when exposed. Use available [Vercel MCP documentation search](https://vercel.com/docs/agent-resources/vercel-mcp/tools)
-for Vercel product docs; Skills.sh discovery is a separate capability. Choose
-actual exposed tools and schemas. Check access in each session; a ChatGPT
-connection does not guarantee Codex Cloud access.
+- For a game timeline, easing or performance issue, use the matching
+  [project GSAP guide](design/resources.md). For building an interaction,
+  select the shared `emil-design-eng` guide. For existing motion, use the
+  matching `improve-animations` mode. Preserve native controls, CSS and GSAP.
+- For accessibility and focus reviews, use the project's
+  [Web Interface Guidelines](../.agents/skills/web-design-guidelines/SKILL.md).
+  For a visual critique use the shared Impeccable workflow. Match each review
+  to the requested surface. Routine fixes use the existing design system.
+- For narrow mobile layouts, input behavior or difficult edge cases, select
+  the applicable shared `mobile-native`, `apple-design` or `break-ui` guide.
+  For reusable interaction examples use `animation-playground` and adapt
+  the technique to the existing browser stack.
+- For real browser checks, follow [verification](design/verification.md).
+  Use available Aube, mise or GitHub guidance for the tools in use. For
+  substantive JavaScript or TypeScript dependency changes, follow the
+  [Intent guidance](stacks.md#dependency-guidance).
 
-During setup, when stack or task needs materially change, and whenever work
-reveals a useful remaining gap, search for a fitting skill. Existing skills may
-already cover the need; ecosystem search is for concrete gaps, not a setup ritual.
-Invoke `$find-skills` when available; otherwise use the official
-[skills CLI](https://github.com/vercel-labs/skills) with an existing compatible
-Node runtime, or search
-[skills.sh](https://skills.sh/vercel-labs/skills/find-skills) in a browser. CLI
-release `1.7.0` requires Node `>=22.20`; do not add Node only for discovery.
-Rankings suggest candidates, but fit depends on reviewing source, tools/runtime,
-license, and instructions against project needs and user/repository authority.
-Use official sources where available. Browser-only: review the source repository's
-full `SKILL.md` and needed references at the same reviewed ref.
+A fresh checkout can use the project packages directly. If a shared guide
+is missing, use [project design](design.md), the [motion contract](motion-implementation.md)
+and official documentation for the installed version. Report material gaps.
+Do not add a framework, install hooks or re-enable disabled tools.
 
-For occasional use, a one-time prompt or reviewed source may be enough. These
-commands are choices, not a required sequence:
+## Maintain the project packages
 
-```sh
-npx --yes skills@1.7.0 find "<focused query>"
-npx --yes skills@1.7.0 add owner/repo --list
-npx --yes skills@1.7.0 use owner/repo --skill skill-name
-npx --yes skills@1.7.0 add owner/repo --skill skill-name --agent codex --yes --copy
-```
+Use [source provenance](skills-provenance.md) and `skills-lock.json` when
+reviewing updates. Keep each full package, its notices and its commit together.
+Check the CLI's project listing and exercise the intended selection on a fresh
+checkout. A file listing does not prove that a host activated a skill.
 
-The `use` command outputs the full `SKILL.md` but only temporary paths and names
-for its references; do not pass `--agent`, which launches another CLI. Supply
-needed reference contents when using that prompt elsewhere. For repeated team
-use, prefer a reviewed project-scoped install. Run it from the intended repository
-root and inspect installed paths and scope before committing. It creates
-`skills-lock.json` with source, source type, skill path, and computed hash; this
-does not pin an immutable upstream commit. Track the full skill/resources and
-lock file for Cloud clones. For every durable selected skill, including one
-available globally, add a short route to relevant `AGENTS.md`: trigger,
-skill/source, invocation/fallback. Record the reviewed upstream source and its
-immutable ref where available; include required license and attribution when
-tracking third-party content. Review installed content before use. Do not copy
-skill bodies, personal absolute paths, or long catalogues into guidance.
-
-Preserve each skill's enabled/disabled state and invocation settings; respect its
-trigger, scope, and any user disablement. Use the host's supported explicit
-selector for native explicit-only selection: `$skill-name` in Codex task or
-delegation inputs, or ChatGPT's `@` skill selector when available. An `AGENTS.md`
-mention alone is not native activation. When task or project instructions authorize
-selected-skill guidance but native invocation is unavailable, read and apply the
-full skill and needed references as manual guidance. Do not bypass a user or
-skill's explicit-selection requirement, change flags, claim native activation, or
-infer tools or authority. Otherwise use official documentation or hand off missing
-access or tools. The CLI's Codex global target (`~/.codex/skills`) may differ from
-`~/.agents/skills`; its listing alone is incomplete.
-A selector such as `owner/repo@skill-name` names a skill, not a pinned version.
-
-For substantive JavaScript or TypeScript work with installed dependencies, also
-follow [Intent guidance](stacks.md#dependency-guidance). Intent
-discovers dependency-provided, versioned guidance and complements project skill
-discovery.
-
-References: [skills CLI](https://github.com/vercel-labs/skills),
-[find-skills](https://skills.sh/vercel-labs/skills/find-skills), and
-[ChatGPT skills](https://learn.chatgpt.com/docs/build-skills).
+Use the shared `find-skills` guide for a concrete capability gap. Check source,
+license, dependencies, applicability and permissions before proposing a new
+package. Avoid copying a shared guide or installing unrelated native skills
+into this browser game.

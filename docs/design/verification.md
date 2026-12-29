@@ -9,8 +9,9 @@ scope.
 
 ## Browser and game checks
 
-Use the installed Agent Browser skill and `agent-browser` CLI for headless
-browser work. Inspect its current help and use separate named profiles when a
+Use the shared Agent Browser guide and available `agent-browser` CLI for
+headless checks. If unavailable, use a supported browser for equivalent
+checks and report any missing coverage. Inspect its current help and use separate named profiles when a
 flow needs independent players. Use the native browser for interactive visual
 review when requested or when it offers the appropriate access. Do not infer
 authentication or product support from a listed plugin alone.

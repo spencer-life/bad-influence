@@ -176,8 +176,7 @@ issue #15. The final evidence commit contains no application changes.
 GSAP 3.15.0 now coordinates the real phase slides, staggered question/choice
 entrances, mascot crouch/hop/landing, locked-answer peeks, result scores and final
 standings. It loads from the local app shell, including the standalone preview.
-All fourteen requested Emil Kowalski skills are installed and locked in the
-project. Applicable GSAP, Motion, animate, Emil and Vercel guidance informed this
+At the time of this test the project carried fourteen Emil Kowalski skills. Applicable GSAP, Motion, animate, Emil and Vercel guidance informed this
 change; Motion is guidance rather than a second installed animation engine.
 See [implementation and skill provenance](motion-implementation.md).
 

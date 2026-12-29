@@ -7,10 +7,10 @@ the warm-paper palette, charcoal text, approved red/coral accents, and approved
 devil poses unless the user requests a change. Preserve native buttons, forms,
 radio controls, keyboard behavior, privacy, and independent-computer play.
 
-Use an available Impeccable skill as the default for applicable design work.
+Use the shared Impeccable guide for critique or redesign when available.
 Load its actual `SKILL.md` and only the playbook that fits the task. A route in
 this document is not proof that a skill or tool is active. Follow
-[skill discovery](../skills.md) for explicit invocation and fallback behavior.
+[skill discovery](../skills.md) for automatic selection and fallback behavior.
 Existing project context remains authoritative; do not create competing design
 systems or generated metadata just because a tool supports them.
 

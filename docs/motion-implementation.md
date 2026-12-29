@@ -81,14 +81,10 @@ Motion is guidance here, not a second installed engine. Public documentation is
 at [Motion](https://motion.dev/docs/quick-start). Its account-based MCP tools are
 not connected in this session; none were needed for these implementations.
 
-The user requested the complete [Emil Kowalski skills](https://github.com/emilkowalski/skills)
-package. All 14 skills were installed with the official Skills CLI into
-`.agents/skills/`, retaining invocation settings and resources. The reviewed
-source revision is `e8a175de22ae1e49370fc144c1f3bb9aeedf988d`; `skills-lock.json`
-records content hashes, and `.agents/skills/EMIL-LICENSE.txt` preserves its MIT
-license. Applicable `animate` and `emil-design-eng` guidance was read; unrelated
-mobile-native, Swift and Expo skills do not imply those product features.
-Use `review-animations` only on a stable motion change, with its standards.
+The [October design review](qa-emil-design.md) used the earlier Emil package
+set at `e8a175de22ae1e49370fc144c1f3bb9aeedf988d`. Current
+[task selection](design/resources.md) uses shared design guidance and
+project-scoped GSAP packages. See [source provenance](skills-provenance.md).
 
 Current Vercel Web Interface Guidelines and modern-web-guidance entry/exit and
 directional-navigation guidance were consulted for semantics, focus, reduced
