@@ -9,8 +9,10 @@ project edits. Preserve the retained initialization scripts and their tests.
 ## Delivery contract
 
 The default branch is `main`. Hosted work uses focused PRs and squash merges;
-the project requires `core / ci` and `security / security` from GitHub Actions
-on the final head and resolution of review conversations before merge. Do not
+as of December 29, 2026, the project requires `local / ci` and
+`local / security` from trusted WSL Mise GitHub App 5128340 on the final head
+with strict up-to-date protection and administrator enforcement. Preserve
+resolution of review conversations before merge. Do not
 force-push or delete `main`; do not bypass these rules as an administrator
 or require an unavailable human reviewer in this solo project. Verify effective
 rules at delivery; [the Git workflow](git-workflow.md) owns authority and cleanup.
@@ -55,10 +57,10 @@ application or regenerate template metadata to disguise documentation changes.
 
 Executor-owned validation and Muse fallback follow the environment guidance.
 Local evidence does not replace a required GitHub check or its expected app
-source. Preserve existing check names, workflows and protection; proposing a
-status-publishing bridge or reduced hosted execution is a separate phase requiring
-review of exact-SHA attestation, trust boundaries and failure behavior.
-Do not disable required workflows based on local PASS or an arbitrary PR comment.
+source. Use the existing issuer-pinned WSL Mise publisher only after complete
+applicable checks and security on the exact integration and PR head; verify the
+effective base and resulting check records. Preserve workflows and protections.
+Do not change or disable workflows based on local PASS or an arbitrary PR comment.
 
 Inspect the effective Renovate configuration as well as app access: the shared
 catalog preset enables some automerge rules, while the template overrides them
