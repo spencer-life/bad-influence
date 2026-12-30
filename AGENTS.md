@@ -16,7 +16,7 @@ local GSAP runtime and Cloudflare Worker with SQLite Durable Objects.
   GSAP guides for game timelines and shared design skills for UI work.
   Before substantive JS/TS work, run `intent list` and
   follow [dependency guidance](docs/stacks.md#dependency-guidance).
-- Use or reuse an issue, make coherent commits and batch useful pushes.
+- Use or reuse an issue, make coherent commits and push early recovery points.
   Complete applicable checks, confirm the merge and clean up only delivered work
   under the [Git policy](docs/git-workflow.md).
 - Run checks for the affected behavior. [Contributing](CONTRIBUTING.md) and
@@ -39,11 +39,11 @@ Load the relevant route before its operation:
 ## Active hosted CI and Muse fallback
 
 The active `.github/workflows/ci.yml` runs on pull requests and supports manual
-`workflow_dispatch`. Retain its required `core / ci` and `security / security`
-checks from GitHub Actions. Hosted PR CI remains active pending a verified
-replacement that satisfies the full check contract and effective protection.
-Local evidence or a Muse report does not replace these required hosted contexts.
-Changing or retiring workflows requires separate explicit owner approval.
+`workflow_dispatch`. Keep the hosted workflows; effective main protection
+requires `local / ci` and `local / security` from the trusted WSL Mise GitHub App
+(ID 5128340). Verify the exact integration, coverage and publisher before posting
+checks. A local PASS or Muse report alone does not satisfy protected checks.
+Changing or retiring workflows or protection requires separate owner approval.
 
 Ketabot (Spencer's Muse assistant) is fallback when the coding executor cannot
 execute or lacks required coverage. Trusted evidence for the exact head and

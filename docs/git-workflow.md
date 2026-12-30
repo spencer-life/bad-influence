@@ -23,10 +23,16 @@ Continue related work on its branch. For independent work, branch from current
 `main` after preserving unrelated edits; do not reset, stash or overwrite work
 to obtain a clean checkout. Keep each PR focused on the final implementation.
 
-Commit at coherent recovery points. Batch pushes for useful review/handoff and
-final delivery, avoiding needless CI on every small edit. Record issue, branch,
-commit, checks and next steps so another environment can resume; ignored drafts
-and local artifacts do not travel with a clone.
+Keep one writer per task branch. Confirm the private GitHub destination and push
+triggers. Review staged files and scan outgoing commits for secrets. Commit and
+push the first useful change early, then meaningful increments and before long
+operations or handoffs. In cloud or extended work, aim for at most 15–30 minutes
+of valuable unpushed work; private WIP commits may precede full CI. Read the
+branch and full SHA back independently from GitHub. Record issue, branch, SHA,
+checks and next step at handoff, and open or update a focused PR when useful.
+Preserve essential non-Git assets in approved private storage, excluding room
+data and credentials; verify recovery separately. Report incomplete saves and
+preserve the checkout. Never force a checkpoint or push to `main` to save work.
 
 Ordinary PRs target `main`. Use a linear stack only when separately reviewable
 changes depend on each other; upper layers target their parent. If an existing
@@ -37,8 +43,9 @@ with an ordinary PR merge. No extension installation is needed for a normal PR.
 ## Verification, merge and cleanup
 
 1. Inspect the intended diff/base, exact final head, applicable reviews and
-   unresolved conversations. Required `core / ci` and `security / security`
-   checks must pass on that head; follow the effective [repository safeguards](repository-setup.md).
+   unresolved conversations. Required `local / ci` and `local / security`
+   checks from the trusted WSL Mise app must pass on that head; follow the
+   effective [repository safeguards](repository-setup.md).
    Fix relevant failures rather than weakening enforcement or retrying unchanged
    failures indefinitely. Report concrete blockers and preserve unfinished work.
 2. Verify consequences and acceptance criteria. Documentation-only changes
