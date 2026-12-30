@@ -8,7 +8,8 @@ local GSAP runtime and Cloudflare Worker with SQLite Durable Objects.
 - Inspect current work and the relevant implementation before changing it.
   Preserve unfinished edits and continue on the branch that owns the task.
 - Carry authorized work through validation and routine delivery. Resolve routine
-  choices; ask for specific merge approval, material uncertainty or genuine blockers.
+  choices; merge eligible routine PRs without repeat approval. Ask for high-risk
+  decisions, material uncertainty or genuine blockers.
 - Keep secrets, credentials and private room state out of commits, logs and chat.
   Accepted actions require durable commit; keep API responses and tokens out of
   HTTP/service-worker caches. Seat credentials use existing localStorage recovery.
@@ -49,8 +50,8 @@ Ketabot (Spencer's Muse assistant) is fallback when the coding executor cannot
 execute or lacks required coverage. Trusted evidence for the exact head and
 check contract avoids duplicate runs. It reports PASS, FAIL or INCOMPLETE with
 explicit per-check coverage; INCOMPLETE never means merge ready. It never pushes
-or merges. KETA reviews current-head evidence and blockers before requesting
-specific user merge approval.
+or merges. The executor reviews current-head evidence and blockers; KETA is
+an optional reviewer. Follow the risk-based merge policy below.
 
 ## Local-first checks and merge review
 
@@ -59,5 +60,6 @@ The coding executor runs applicable repository mise checks in its own environmen
 [executor-owned validation](docs/environments.md#executor-owned-validation) for
 exact-revision evidence and passed/failed/skipped/unavailable/intentionally
 inapplicable reports. Local CI PASS is not security clearance or merge eligibility.
-KETA reviews current-head evidence and blockers, then asks for specific user
-merge approval under [the Git workflow](docs/git-workflow.md#keta-merge-approval).
+Apply the [risk-based merge policy](docs/git-workflow.md#keta-merge-approval):
+verified eligible routine PRs merge without a fresh approval; high-risk changes
+need independent review and specific owner approval.

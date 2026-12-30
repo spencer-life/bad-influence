@@ -16,8 +16,10 @@ a clean rebuild. Report blocked or partial validation precisely.
 
 PR descriptions explain the problem and final behavior, link the issue and
 include relevant validation/limits. Push early and at meaningful recovery points
-as described in the Git delivery policy. KETA reviews current-head evidence and blockers and requests specific user merge
-approval after applicable safeguards pass. Verify the actual merge before closing work or removing its branch. A docs-only
+as described in the Git delivery policy. Verify current-head evidence and
+blockers; merge routine eligible PRs automatically after safeguards pass.
+High-risk changes require independent review and specific owner approval.
+Verify the actual merge before closing work or removing its branch. A docs-only
 PR does not require a game deployment.
 
 Keep ignored `.issues/`, `.repo-state/`, `.wrangler/`, generated artifacts,
