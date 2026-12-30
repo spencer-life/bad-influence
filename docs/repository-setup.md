@@ -66,4 +66,4 @@ Inspect the effective Renovate configuration as well as app access: the shared
 catalog preset enables some automerge rules, while the template overrides them
 off. Flag inherited/effective automerge discrepancies for user review; do not
 change bot configuration or settings as part of a guidance refresh. Bot authority
-must be reconciled with the KETA approval policy before relying on it.
+must be reconciled with the risk-based merge policy before relying on it.

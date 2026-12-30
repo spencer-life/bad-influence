@@ -3,17 +3,18 @@
 ## Standing policy
 
 For authorized repository work, track an issue, make coherent commits, push
-reviewable progress and create/update a PR within scope. KETA reviews current-head
-evidence and blockers, then requests specific user merge approval. After an
-approved merge, confirm delivery and clean up.
+reviewable progress and create/update a PR within scope. Verify current-head
+evidence and blockers, then merge eligible routine PRs without repeat approval.
+After a confirmed merge, verify delivery and clean up.
 Bad Influence is hosted at `spencer-life/bad-influence`; local commits or an open
 PR are useful checkpoints, not completed remote delivery. Use [issues](issues.md)
 for a durable fallback when GitHub is unavailable.
 
-Preserve unfinished changes, worktrees and owning branches. Apart from specific
-merge approval, ask only about an unresolved material choice: destructive loss of
-undelivered work, new deployment scope, significant live-service effects or changed access/safeguards. Existing
-session authorization persists; credentials alone do not authorize an action.
+Preserve unfinished changes, worktrees and owning branches. Ask only for a
+high-risk decision or unresolved material choice: destructive loss of undelivered
+work, new deployment scope, significant live-service effects or changed access or
+safeguards. Existing session authorization persists; credentials alone do not
+authorize an action.
 Never bypass protection, required reviews/checks or tool approvals.
 
 ## Branches and checkpoints
@@ -73,10 +74,18 @@ automation remain outside an ordinary task's delivery scope.
 
 ## KETA merge approval
 
-KETA reviews evidence for the current full PR head SHA, the intended diff/base,
-required core/security/specialist coverage, unresolved findings, conversations,
-reviews and effective protection. KETA reports remaining blockers and asks the
-user for specific merge approval identifying the repository, PR, head SHA and
-any stack layers. Routine automatic merging is not authorized by a green check,
-a Muse report or this guidance. Recheck the head and blockers before executing
-an approved merge; a changed head needs renewed review and approval.
+The executor verifies the exact PR head and intended base/diff, required
+core/security/specialist checks, independent reviews as applicable, unresolved
+findings/conversations, holds, effective protection and deployment effects.
+KETA is an optional reviewer, not a mandatory intermediary.
+
+Merge low-risk documentation, compatible maintenance and bounded fixes within
+authorized scope when all applicable gates pass, without another owner approval.
+High-risk or consequential changes need independent review and specific owner
+approval of the repository, PR, full head SHA and stack layers. This includes
+changes to permissions, merge governance, CI safeguards, secrets, authentication,
+production configuration, significant live-service effects, data, billing, or
+breaking behavior. Preserve explicit approval holds and separate deployment
+authority. Green checks or a Muse PASS alone do not establish eligibility.
+Recheck head/base and blockers before the normal merge; a changed head needs
+renewed validation and renewed high-risk approval where applicable.
