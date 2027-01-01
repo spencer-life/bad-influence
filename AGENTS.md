@@ -63,3 +63,11 @@ inapplicable reports. Local CI PASS is not security clearance or merge eligibili
 Apply the [risk-based merge policy](docs/git-workflow.md#keta-merge-approval):
 verified eligible routine PRs merge without a fresh approval; high-risk changes
 need independent review and specific owner approval.
+
+## Blood tools for agent shells
+
+When this environment has the [Blood suite](docs/environments.md#blood-agent-suite),
+use its PATH shims for compatible commands. Prefer `bcsv`, `btoml`, `bmd`,
+`bpm --json --once` and `bbench` for matching tasks. Use
+`BLOOD_SHIM_OFF=1` for exact output, completeness, scripts, security checks
+and benchmark baselines. Keep required project tools and checks intact.

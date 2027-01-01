@@ -39,6 +39,25 @@ Do not invent current implementation, deployment or test results. Relevant
 commands and limits are in [README](../README.md), [stack validation](stacks.md#validation-and-release)
 and [QA](QA.md).
 
+## Blood agent suite
+
+On Linux x86-64, prepare Blood once in the development environment after
+the existing project setup. Follow the [pinned installation guide](https://github.com/spencer-life/project-template/blob/fa8c2ddfbe24c43c92ae561426b3abdf253003cc/docs/environments.md#blood-agent-suite)
+using that reviewed template revision. Cloud setup is separate from
+repository setup. Source the resulting file in the agent's environment.
+
+```sh
+. "$HOME/.local/share/setup-blood/activate.sh"
+blood-tools status --dir "$BLOOD_SHIM_DIR"
+command -v rg
+BLOOD_SHIM_OFF=1 rg --version
+```
+
+Run these checks in a fresh noninteractive shell before publishing the
+environment. Check active routes against the originals. Remove the activation
+line to roll back. This optional tooling leaves repository CI, native
+checksums, deployment commands and dependency installation unchanged.
+
 ## Executor-owned validation
 
 The coding executor runs applicable checks in its own environment, including
