@@ -1,6 +1,6 @@
 # Bad Influence repository safeguards
 
-This is the existing private `spencer-life/bad-influence` repository, initialized
+This is the public `spencer-life/bad-influence` repository, initialized
 from `spencer-life/project-template`. It is an application, not a template for
 creating other repositories. `.template/metadata.json` records initialization
 identity and provenance; its original managed-file hashes are not locks on later
@@ -23,16 +23,15 @@ the APIs reported active protection: both required checks, strict up-to-date
 branches and administrator enforcement, with force pushes/deletion disabled and
 no mandatory human review. These values were read, not changed by that delivery.
 Verify them again for future work; older evidence is not current settings.
-Changing the account plan or private visibility requires separate authority.
+Changing the account plan or repository visibility requires separate authority.
 
-The existing private CI callers pin `spencer-life/github-workflows` revision
-`d57e457e327c7bae7d36adda3ecaa27fe9e6cab2`. Actions are SHA-pinned and checkout does
-not retain credentials. Core has read-only content access; security also has
-scoped `pull-requests: write` permission. Checks use `pull_request`,
-including stack parent branches. No deployment/release job is needed for this
-guidance update. If shared-workflow access fails, investigate actual permissions;
-never change repository/catalog visibility or use privileged PR triggers as a
-workaround. Retained `.template/` portable configs are recovery references.
+The public repository runs the portable checks from `.template/ci.public.yml`
+directly in `.github/workflows/ci.yml`. GitHub cannot run private reusable
+workflows from a public caller. Pull requests against any base branch and
+manual dispatches run `mise run ci` and `mise run security` in separate jobs.
+Both jobs use SHA-pinned actions, read-only content access and checkout without
+persisted credentials. The security job fetches full history for Gitleaks.
+Keep the trusted local checks in place and avoid privileged PR triggers.
 
 ## Settings and maintenance
 

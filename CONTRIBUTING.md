@@ -1,7 +1,7 @@
 # Contributing to Bad Influence
 
 Inspect current work, the relevant implementation and [AGENTS.md](AGENTS.md).
-Use the existing private repository, an issue and its owning branch where
+Use the existing public repository, an issue and its owning branch where
 appropriate; follow [issues](docs/issues.md) and [Git delivery](docs/git-workflow.md).
 Preserve the game, [design direction](DESIGN.md), deployment and unrelated work.
 
