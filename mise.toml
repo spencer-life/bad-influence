@@ -2,12 +2,12 @@ min_version = "2026.9.17"
 
 [tools]
 python = "3.15.3"
-node = "26.15.0"
-aube = "v2.11.3"
-"npm:wrangler" = "4.173.1"
-"aqua:astral-sh/ruff" = "0.17.7"
+node = "26.15.1"
+aube = "v2.14.0"
+"npm:wrangler" = "4.177.0"
+"aqua:astral-sh/ruff" = "0.17.8"
 "aqua:tamasfe/taplo" = "0.10.0"
-"aqua:rvben/rumdl" = "0.4.2"
+"aqua:rvben/rumdl" = "0.5.0"
 
 [tasks.setup]
 description = "Install repository tools and validate task configuration"
@@ -52,7 +52,7 @@ depends = ["format:check", "lint", "test", "app:check", "app:test", "app:build"]
 
 [tasks.security]
 description = "Audit workflow definitions and scan Git history for secrets"
-tools = { "aqua:rhysd/actionlint" = "1.7.12", "aqua:zizmorcore/zizmor" = "1.33.1", "aqua:gitleaks/gitleaks" = "8.30.1" }
+tools = { "aqua:rhysd/actionlint" = "1.7.12", "aqua:zizmorcore/zizmor" = "1.34.0", "aqua:gitleaks/gitleaks" = "8.30.1" }
 run = "python scripts/security.py"
 
 [task_templates.issues]
